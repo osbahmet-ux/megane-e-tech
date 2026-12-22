@@ -85,6 +85,8 @@ h1{font-size:24px;margin:6px 0 12px}h2{font-size:13px}
 .stage .t2{align-items:flex-end}
 .stage em{font-style:normal;font-size:9px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:#ffffff80}
 .info{font-size:13px;margin-bottom:8px}
+/* ---- Alt menü her sayfada sabit ve en üstte ---- */
+nav{position:fixed;z-index:50}
 </style></head><body>
 <div id="app"><div id="w"></div><main id="v"></main></div>
 <nav id="nav" aria-label="Ana menü"></nav>
@@ -314,7 +316,7 @@ function view(){let h='';const T=D.trips,C=D.charges,now=new Date();
   ${batBar(D.soc)}
   <div class="rng">${R?f0(R.km)+' km':'–'}</div>
   ${R?`<div class="rngs">%100 = ${f0(CFG.kwh/R.cons*100)} km</div>`:''}</div>
-  <div class="stage">${ov!=null?`<span class="t1"><em>Kilometre</em>${f0(ov)} km</span>`:''}${D.temp!=null?`<span class="t2">${f0(D.temp)}°C</span>`:''}${car()}</div>
+  <div class="stage">${ov!=null?`<span class="t1"><em>Kilometre</em>${f0(ov)} km</span>`:''}${D.temp!=null?`<span class="t2"><em>Sıcaklık</em>${f0(D.temp)}°C</span>`:''}${car()}</div>
   <div class="info"><div>Son görülme: ${dlab(D.last).split(' · ')[0]} <b>${hm(D.last)}</b> · ${ago(D.last)}</div><div>${lc}</div></div>
 `}
  else if(tab=='surus'){const L=T.filter(t=>inR(t.t0,fl)).reverse(),km=L.reduce((a,t)=>a+t.km,0),cs=L.filter(t=>t.cons),av=cs.length?cs.reduce((a,t)=>a+t.cons,0)/cs.length:null;
