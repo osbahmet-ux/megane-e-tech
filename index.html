@@ -87,6 +87,12 @@ h1{font-size:24px;margin:6px 0 12px}h2{font-size:13px}
 .info{font-size:13px;margin-bottom:8px}
 /* ---- Alt menü her sayfada sabit ve en üstte ---- */
 nav{position:fixed;z-index:50}
+/* ---- Görsel, km ve sıcaklık satırının altında kalır ---- */
+.corn{display:flex;justify-content:space-between;align-items:flex-end;min-height:28px;padding:0 2px;margin-top:6px}
+.stage .t1,.stage .t2{position:static}
+.stage .t2{margin-left:auto}
+.stage .carw{margin-top:10px}
+.stage .car{max-height:240px}
 </style></head><body>
 <div id="app"><div id="w"></div><main id="v"></main></div>
 <nav id="nav" aria-label="Ana menü"></nav>
@@ -316,7 +322,7 @@ function view(){let h='';const T=D.trips,C=D.charges,now=new Date();
   ${batBar(D.soc)}
   <div class="rng">${R?f0(R.km)+' km':'–'}</div>
   ${R?`<div class="rngs">%100 = ${f0(CFG.kwh/R.cons*100)} km</div>`:''}</div>
-  <div class="stage">${ov!=null?`<span class="t1"><em>Kilometre</em>${f0(ov)} km</span>`:''}${D.temp!=null?`<span class="t2"><em>Sıcaklık</em>${f0(D.temp)}°C</span>`:''}${car()}</div>
+  <div class="stage"><div class="corn">${ov!=null?`<span class="t1"><em>Kilometre</em>${f0(ov)} km</span>`:''}${D.temp!=null?`<span class="t2"><em>Sıcaklık</em>${f0(D.temp)}°C</span>`:''}</div>${car()}</div>
   <div class="info"><div>Son görülme: ${dlab(D.last).split(' · ')[0]} <b>${hm(D.last)}</b> · ${ago(D.last)}</div><div>${lc}</div></div>
 `}
  else if(tab=='surus'){const L=T.filter(t=>inR(t.t0,fl)).reverse(),km=L.reduce((a,t)=>a+t.km,0),cs=L.filter(t=>t.cons),av=cs.length?cs.reduce((a,t)=>a+t.cons,0)/cs.length:null;
@@ -371,7 +377,7 @@ function cutCore(d,W,H,tol){
  const bw=Math.max(2,Math.round(Math.min(W,H)*.015)),bins=new Map();let tot=0;
  const samp=p=>{const i=p*4,k=((d[i]>>4)<<8)|((d[i+1]>>4)<<4)|(d[i+2]>>4);let e=bins.get(k);if(!e){e=[0,0,0,0];bins.set(k,e)}e[0]++;e[1]+=d[i];e[2]+=d[i+1];e[3]+=d[i+2];tot++};
  for(let y=0;y<H;y++){const edge=y<bw||y>=H-bw;if(edge){for(let x=0;x<W;x++)samp(y*W+x)}else{for(let x=0;x<bw;x++){samp(y*W+x);samp(y*W+W-1-x)}}}
- const pal=[...bins.values()].filter(e=>e[0]>=tot*.015).sort((a,b)=>b[0]-a[0]).slice(0,12).map(e=>[e[1]/e[0],e[2]/e[0],e[3]/e[0]]);
+ const pal=[...bins.values()].filter(e=>e[0]>=tot*.03).sort((a,b)=>b[0]-a[0]).slice(0,12).map(e=>[e[1]/e[0],e[2]/e[0],e[3]/e[0]]);
  if(!pal.length)return{ok:false,msg:'Arka plan rengi belirlenemedi.'};
  /* 2) Her pikselin arka plan paletine uzaklığı (algısal ağırlıklı) */
  const dp=new Uint8Array(N),pi=new Uint8Array(N);
@@ -381,7 +387,7 @@ function cutCore(d,W,H,tol){
  /* kenarların yeterince düz olup olmadığını kontrol et */
  let cov=0,cn=0;const chk=p=>{cn++;if(dp[p]<=T1)cov++};
  for(let x=0;x<W;x++){chk(x);chk((H-1)*W+x)}for(let y=0;y<H;y++){chk(y*W);chk(y*W+W-1)}
- if(cov/cn<.55)return{ok:false,msg:'Arka plan düz değil (sokak, bina vb.), otomatik temizleme güvenilir olmaz.'};
+ if(cov/cn<.35)return{ok:false,msg:'Arka plan düz değil (sokak, bina vb.), otomatik temizleme güvenilir olmaz.'};
  /* 3) Kenarlardan yayılan bölge büyütme: gradyanlı stüdyo fonlarını da yakalar */
  const bg=new Uint8Array(N),st=new Int32Array(N);let sp=0;
  const seed=p=>{if(!bg[p]&&dp[p]<=T1){bg[p]=1;st[sp++]=p}};
@@ -425,6 +431,10 @@ function cutCore(d,W,H,tol){
  return{ok:true,ratio}}
 
 function cutBg(src,tol){const c=cv(src,99999),x=c.getContext('2d',{willReadFrequently:true}),id=x.getImageData(0,0,c.width,c.height),r=cutCore(id.data,c.width,c.height,tol);if(r.ok){x.putImageData(id,0,0);r.c=c}return r}
+/* Otomatik hassasiyet: tolerans artarken alanın ilk kez durulduğu (arka plan temizlenmiş, araç henüz yenmemiş) noktayı seçer */
+function autoTol(src){const c=cv(src,480),x=c.getContext('2d',{willReadFrequently:true}),id=x.getImageData(0,0,c.width,c.height),T=[5,10,15,20,30,40,50,60,75],R=T.map(t=>{const r=cutCore(new Uint8ClampedArray(id.data),c.width,c.height,t);return r.ok?r.ratio:null});
+ for(let i=0;i<T.length-1;i++)if(R[i]!=null&&R[i+1]!=null&&Math.abs(R[i+1]-R[i])<.015)return T[i+1];
+ return 40}
 function enc(c,a){let u=c.toDataURL('image/webp',.92);if(!u.startsWith('data:image/webp'))u=a?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.92);return u}
 const hasAlpha=c=>{const d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]<250)n++;return n>d.length/4*.002};
 function prevHTML(){return CARIMG?`<img class="${CARIMG.a?'cut':'photo'}" src="${escH(CARIMG.u)}" alt="">`:'<span class="s">Henüz görsel yok</span>'}
@@ -454,8 +464,8 @@ function commit(){if(!CARSRC)return;if(!RAWC){loadRaw(CARSRC.r,commit);return}
 function pickCar(inp){const f=inp.files&&inp.files[0];if(!f)return;const url=URL.createObjectURL(f),im=new Image();
  im.onerror=()=>{URL.revokeObjectURL(url);cmsg('<span class="o">Görsel okunamadı. JPG, PNG veya WebP deneyin.</span>')};
  im.onload=()=>{try{URL.revokeObjectURL(url);RAWC=cv(im,1400);const al=hasAlpha(RAWC);
-   CARSRC={alpha:al,use:!al,tol:40,r:enc(RAWC,al)};
-   const b=$('#in-bg'),w=$('#tolw'),t=$('#in-t');if(b){b.disabled=al;b.checked=!al}if(w)w.style.display=al?'none':'';if(t){t.value=40;$('#tv').textContent=40}
+   CARSRC={alpha:al,use:!al,tol:al?40:autoTol(RAWC),r:enc(RAWC,al)};
+   const b=$('#in-bg'),w=$('#tolw'),t=$('#in-t');if(b){b.disabled=al;b.checked=!al}if(w)w.style.display=al?'none':'';if(t){t.value=CARSRC.tol;$('#tv').textContent=CARSRC.tol}
    commit();inp.value=''}catch(e){cmsg('<span class="o">Görsel işlenemedi.</span>')}};im.src=url}
 function togBg(){if(!CARSRC||CARSRC.alpha)return;CARSRC.use=$('#in-bg').checked;$('#tolw').style.display=CARSRC.use?'':'none';commit()}
 function tolIn(el){if(!CARSRC||!RAWC)return;CARSRC.tol=+el.value;$('#tv').textContent=el.value;
