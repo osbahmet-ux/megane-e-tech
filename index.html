@@ -576,4 +576,40 @@ async function load(){let rows,err='';try{if(!CFG.id&&!CFG.csv)throw Error('noli
  $('#w').innerHTML=D.demo?`<div class="warn">${err||'Tabloda henüz araç verisi (SOC, hız, konum) yok.'} Şimdilik <b>örnek veriler</b> gösteriliyor.</div>`:'';if(tab!='ayar')draw();const el=$('#st');if(el&&tab=='ayar')el.innerHTML=statusTxt();const kn=$('#kmn');if(kn)kn.innerHTML=kmNote()}
 loadSet();load();setInterval(load,CFG.refresh*1e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});   // sayfaya dönünce hemen yenile
-</script></body></html>
+</script>
+ <!-- ===== Genel sayfası eki: Günlük Sürüş + Son Şarjdan Bu Yana ===== -->
+<style>
+.gen{display:flex;flex-direction:column;min-height:calc(100vh - 128px);min-height:calc(100dvh - 128px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.two .card{margin:0;padding:14px 6px;text-align:center}
+.two .l{font-size:10px;font-weight:600;letter-spacing:.6px;color:#ffffff99;white-space:nowrap}
+.two .k{font-size:20px;font-weight:700;margin-top:6px}
+.two .c{font-size:11px;color:#ffffff66;margin-top:3px}
+.two .p{font-size:12px;color:#ffffffb0;margin-top:5px}
+.gen .info{margin:auto 0 0;padding-top:24px}
+</style>
+<script>
+(function(){
+ // km ağırlıklı ortalama tüketim
+ const avgCons=L=>{const c=L.filter(t=>t.cons),k=c.reduce((a,t)=>a+t.km,0);return k?c.reduce((a,t)=>a+t.cons*t.km,0)/k:null};
+ const sum=L=>L.reduce((a,t)=>a+t.km,0);
+ const consTxt=v=>v==null?'– kWh/100':v.toLocaleString('tr-TR',{maximumFractionDigits:1})+' kWh/100';
+ function cards(){
+  const today=D.trips.filter(t=>sod(t.t0)==sod(Date.now()));
+  const ch=D.charges.at(-1);   // en son şarj: yeni şarj olunca her şey kendiliğinden sıfırlanır
+  let km=null,since=[],range='';
+  if(ch){
+   since=D.trips.filter(t=>t.t0>=ch.t1-6e4);
+   const before=D.tops.filter(x=>x[0]<=ch.t1).at(-1),after=D.tops.filter(x=>x[0]>ch.t1).map(x=>x[1]);
+   const odo=before&&after.length?Math.max(...after)-before[1]:0;
+   km=Math.max(sum(since),odo);
+   range=`<div class="p">%${Math.round(ch.s1)} - %${D.soc!=null?Math.round(D.soc):'–'}</div>`}
+  const card=(title,k,L,extra)=>`<div class="card"><div class="l">${title}</div><div class="k">${k==null?'–':f1(k)+' km'}</div><div class="c">${consTxt(avgCons(L))}</div>${extra}</div>`;
+  return `<div class="two">${card('GÜNLÜK SÜRÜŞ',sum(today),today,'')}${card('SON ŞARJDAN BU YANA',km,since,range)}</div>`}
+ const oldView=view;
+ view=function(){const h=oldView();
+  return tab=='genel'?`<div class="gen">${h.replace('<div class="info">',()=>cards()+'<div class="info">')}</div>`:h};
+ if(D)draw();
+})();
+</script>
+</body></html>
