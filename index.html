@@ -136,14 +136,21 @@ const CFG={id:'',gid:'',car:'Renault Megane E-Tech',plate:'',
  tripMax:60,    // boşluk bu kadar dk'yı geçerse konum fark etmeksizin sürüş biter
  sameSpot:300,  // 'aynı yer' sayılacak en büyük mesafe (metre) - GPS sapmasına tolerans
  kwh:60,        // kullanılabilir batarya kapasitesi (kWh) - %1 = 0,6 kWh
- rangeWarm:410, // 10°C üstünde %100 bataryada menzil (km)  (400-420 ortası)
- rangeCold:325, // soğukta %100 bataryada menzil (km)       (300-350 ortası)
- coldStart:10,  // bu sıcaklığın (°C) altında tüketim artmaya başlar
- coldFull:0,    // bu sıcaklıkta (°C) ve altında rangeCold değeri geçerli
- window:150,    // menzil için son kaç km'lik sürüş baz alınsın
- prior:50,      // başlangıç ağırlığı (km): az veride ani sapmaları yumuşatır
+ mass:1850,     // araç + sürücü yaklaşık kütlesi (kg) - rakım enerjisi düzeltmesi için
+ refWarm:16.5,  // 15°C ve üstünde düz yol karma referans tüketim (kWh/100 km) (~364 km)
+ refCold:21.5,  // 0°C ve altında düz yol karma referans tüketim (kWh/100 km) (~279 km)
+ warmTemp:15,   // bu sıcaklığın (°C) altında tüketim artmaya başlar
+ coldFull:0,    // bu sıcaklıkta (°C) ve altında refCold değeri geçerli
+ baseSpeed:45,  // günlük karma / şehir içi referans ortalama hız (km/s)
+ hwySpeed:85,   // bu ortalama hızın (km/s) üstünde otoyol rüzgar direnci çarpanı devreye girer
+ window:150,    // tüketim tahmini için geriye doğru toplanacak etkin sürüş penceresi (km)
+ maxTripKm:35,  // tek bir uzun sürüşün pencereyi ezmemesi için sürüş başına tavan ağırlık (km)
+ prior:30,      // başlangıç referans ağırlığı (km): az veride ani sapmaları yumuşatır
+ minTripKm:3,   // tahmin penceresine girecek en kısa sürüş mesafesi (km)
+ minCons:11,    // düzeltilmiş tüketim alt sınırı (kWh/100 km)
+ maxCons:34,    // düzeltilmiş tüketim üst sınırı (kWh/100 km)
  band:0.08,     // menzil aralığı (±). 0 yazarsan tek sayı gösterilir
- jump:5,        // iki kayıt arasında SOC bu kadar puan artarsa (sürüş satırları olsa bile) şarj kabul edilir
+ jump:2,        // iki sürüş kaydı arasında SOC bu kadar puan artarsa şarj molası kabul edilip sürüş bölünür
  minCharge:2,   // şarj sayılması için SOC'nin (tablodaki yüzde) en az kaç puan artması gerekir
  days:400,      // tablodan son kaç günün verisi okunsun (eski aylar ve Tümü için)
  refresh:60};   // otomatik yenileme (sn)
@@ -157,38 +164,46 @@ const cc=c=>c==null?'':c<18?'g':c<26?'b':'o';
 const num=v=>{if(v==null||v==='')return null;const n=parseFloat(String(v).replace(',','.'));return Number.isFinite(n)?n:null};
 const hasCoords=o=>Number.isFinite(o?.lat)&&Number.isFinite(o?.lon)&&Math.abs(o.lat)<=90&&Math.abs(o.lon)<=180;
 const hv=(a,b,c,d)=>{const r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const elevKwh=(a,b)=>{if(!Number.isFinite(a)||!Number.isFinite(b))return 0;const e=CFG.mass*9.81*(b-a)/3.6e6;return e>0?e/.9:e*.65};
+const hizCarpani=spd=>spd>CFG.hwySpeed?1+Math.min(.28,((spd-CFG.hwySpeed)/35)*.18):1;
 function ago(t){const m=Math.round((Date.now()-t)/6e4);return m<1?'az önce':m<60?m+' dk önce':m<1440?Math.round(m/60)+' saat önce':Math.round(m/1440)+' gün önce'}
 function csv(t){const r=[];let w=[],c='',q=0;for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=0}else c+=h}else if(h=='"')q=1;else if(h==','){w.push(c);c=''}else if(h=='\n'){w.push(c);r.push(w);w=[];c=''}else if(h!='\r')c+=h}if(c||w.length){w.push(c);r.push(w)}return r}
 
 /* ---- Veri okuma ---- */
-async function fetchRows(){
+async function fetchRows(daysOverride){
+ const gun=daysOverride||CFG.days;
  const base=`https://docs.google.com/spreadsheets/d/${CFG.id}/gviz/tq?tqx=out:csv`+(CFG.gid?'&gid='+CFG.gid:'');
- const q=encodeURIComponent('select * where B > '+(Math.floor(Date.now()/1e3)-CFG.days*86400)+' or B is null');
+ const q=encodeURIComponent('select * where B > '+(Math.floor(Date.now()/1e3)-gun*86400)+' or B is null');
+ const urls=CFG.csv?[CFG.csv]:CFG.gid?[base+'&tq='+q,base]:[base+'&sheet=Veri&tq='+q,base+'&tq='+q,base+'&sheet=Veri',base];
  let a;
- for(const u of CFG.csv?[CFG.csv]:[base+'&tq='+q,base]){try{const r=await fetch(u);if(!r.ok)continue;const x=csv(await r.text());if(x[0]&&x[0].map(s=>s.trim().toLowerCase()).includes('utc')){a=x;break}}catch(e){}}
+ for(const u of urls){try{const r=await fetch(u);if(!r.ok)continue;const x=csv(await r.text());if(x[0]&&x[0].map(s=>s.trim().toLowerCase()).includes('utc')){a=x;break}}catch(e){}}
  if(!a)throw Error('Tablo okunamadı');
  const h={};a[0].forEach((s,i)=>h[s.trim().toLowerCase()]=i);const g=(r,k)=>h[k]==null?null:r[h[k]];
  const out=[];
  for(const r of a.slice(1)){
   const batch=r.find(c=>/^\s*\{\s*"kayitlar"/.test(c));
   if(batch){out.push(...unpack(batch));continue}   // çevrimdışıyken biriken kayıtlar
-  let t=parseInt(String(g(r,'utc')||'').replace(/\D/g,''))*1000;
+  const hj=g(r,'ham_json');let kj=null;
+  if(hj&&/^\s*\{/.test(hj)){try{kj=JSON.parse(hj)}catch(e){}}
+  if(kj&&kj.test)continue;
+  const u=num(g(r,'utc'))??(kj?num(kj.utc):null);
+  let t=u?(u>1e12?Math.round(u):Math.round(u*1000)):0;
   if(!t){const m=String(g(r,'zaman')||'').match(/(\d+)\.(\d+)\.(\d+) (\d+):(\d+):(\d+)/);if(m)t=new Date(m[3],m[2]-1,m[1],m[4],m[5],m[6]).getTime()}
-  out.push({t,soc:num(g(r,'soc')),speed:num(g(r,'speed')),lat:num(g(r,'lat')),lon:num(g(r,'lon')),name:String(g(r,'konum')||'').trim(),gear:String(g(r,'gear')||''),mod:String(g(r,'mod')||'').trim().toLowerCase(),gun:num(g(r,'gun_km')),top:num(g(r,'toplam_km')),ort:num(g(r,'surus_ort_tuketim')),temp:num(g(r,'outside_temp'))})}
- return merge(out)}
+  out.push({t,soc:num(g(r,'soc'))??(kj?num(kj.soc):null),speed:num(g(r,'speed'))??(kj?num(kj.speed):null),lat:num(g(r,'lat'))??(kj?num(kj.lat):null),lon:num(g(r,'lon'))??(kj?num(kj.lon):null),alt:num(g(r,'altitude'))??(kj?num(kj.altitude):null),name:String(g(r,'konum')||'').trim(),gear:String(g(r,'gear')||(kj?.gear??'')),mod:String(g(r,'mod')||'').trim().toLowerCase(),gun:num(g(r,'gun_km')),top:num(g(r,'toplam_km')),ort:num(g(r,'surus_ort_tuketim')),temp:num(g(r,'outside_temp'))??(kj?num(kj.outside_temp):null)})}
+ return merge(out,gun)}
 
 /* Toplu satır: {"kayitlar":[{utc,soc,speed,...},...]} */
 function unpack(txt){
  let L;try{L=JSON.parse(txt).kayitlar}catch(e){   // hücre yarım kalmışsa sağlam kayıtları tek tek al
   L=(txt.match(/\{[^{}]*"utc"[^{}]*\}/g)||[]).map(x=>{try{return JSON.parse(x)}catch(e){return null}}).filter(Boolean)}
  const pick=(o,...k)=>{for(const x of k)if(o[x]!=null&&o[x]!=='')return o[x];return null},on=v=>v===true||v==1||v==='true';
- return(L||[]).map(o=>{const speed=num(pick(o,'speed'));
-  return{t:num(o.utc)*1000,soc:num(o.soc),speed,lat:num(pick(o,'lat','latitude')),lon:num(pick(o,'lon','lng','longitude')),name:String(pick(o,'konum')||''),gear:String(pick(o,'gear')||''),
+ return(L||[]).map(o=>{const speed=num(pick(o,'speed')),u=num(o.utc);
+  return{t:u?(u>1e12?Math.round(u):Math.round(u*1000)):0,soc:num(o.soc),speed,lat:num(pick(o,'lat','latitude')),lon:num(pick(o,'lon','lng','longitude')),alt:num(pick(o,'altitude','alt')),name:String(pick(o,'konum')||''),gear:String(pick(o,'gear')||''),
    mod:String(pick(o,'mod')||(on(o.is_charging)?'şarj':speed>0?'sürüş':'park')).toLowerCase(),gun:num(o.gun_km),top:num(o.toplam_km),ort:num(o.surus_ort_tuketim),temp:num(pick(o,'outside_temp','ext_temp'))}})}
 
 /* Zamana göre sırala, aynı saniyeli kayıtları birleştir */
-function merge(L){
- const min=Date.now()-CFG.days*864e5,M=new Map();
+function merge(L,gun=CFG.days){
+ const min=Date.now()-gun*864e5,M=new Map();
  for(const r of L){if(!(r.t>min)||(r.soc==null&&r.speed==null&&!hasCoords(r)))continue;   // boş satırları yok say
   const e=M.get(r.t);if(!e){M.set(r.t,r);continue}
   for(const k in r)if(e[k]==null||e[k]==='')e[k]=r[k]}
@@ -209,63 +224,128 @@ function addTail(c,rows,isD,isC){
   if(!first){if(r.t-c.last>=GAP)break;first=r}
   else if(r.t-prev.t>3e5||r.t-first.t>=GAP||(hasCoords(r)&&hasCoords(first)&&hv(first.lat,first.lon,r.lat,r.lon)>CFG.sameSpot/1000))break;
   c.rows.push(r);c.end=r.t;prev=r}}
+
 function analyze(rows){
  const isD=r=>/drive|sür|surus/.test(r.mod)||r.speed>0||/^d$/i.test(r.gear),isC=r=>/charg|şarj|sarj|plug/.test(r.mod);
  const raw=[],GAP=CFG.tripGap*6e4,HARD=CFG.tripMax*6e4,NEAR=CFG.sameSpot/1000;let cur=null,pre=null,geo=null;
- // iki sürüş satırı arasında boşluk varsa: aynı yerdeyse araç durmuştur (sürüş biter); yer değiştirmişse veri kopmuştur (sürüş devam eder)
  const parked=(a,b)=>{const g=b.t-a.t;if(g<GAP)return false;if(g>=HARD||!hasCoords(a)||!hasCoords(b))return true;return hv(a.lat,a.lon,b.lat,b.lon)<NEAR};
  for(const r of rows){
   geo=geoUpd(geo,r);r.gn=geo?geo.name:'';
-  if(isD(r)){if(cur&&(parked(cur.lastRow,r)||(r.soc!=null&&pre!=null&&r.soc-pre>=CFG.jump))){raw.push(cur);cur=null}if(!cur)cur={rows:[],pre};cur.rows.push(r);cur.last=r.t;cur.lastRow=r}
+  if(isC(r)){if(cur){raw.push(cur);cur=null}if(r.soc!=null)pre=r.soc;continue}
+  if(isD(r)){
+   const jumped=r.soc!=null&&((pre!=null&&r.soc-pre>=CFG.jump)||(cur&&cur.lastSoc!=null&&r.soc-cur.lastSoc>=CFG.jump));
+   if(cur&&(parked(cur.lastRow,r)||jumped)){raw.push(cur);cur=null}
+   if(!cur)cur={rows:[],pre,lastSoc:null};
+   cur.rows.push(r);cur.last=r.t;cur.lastRow=r;if(r.soc!=null)cur.lastSoc=r.soc}
   if(r.soc!=null)pre=r.soc}
  if(cur)raw.push(cur);
  raw.forEach(c=>addTail(c,rows,isD,isC));
- const trips=raw.map(c=>{const a=c.rows,sv=a.filter(x=>x.soc!=null),gp=a.filter(hasCoords),tops=a.map(x=>x.top).filter(v=>v>0),gun=a.map(x=>x.gun).filter(v=>v!=null);
+ const trips=raw.map(c=>{const a=c.rows,sv=a.filter(x=>x.soc!=null),gp=a.filter(hasCoords),alts=a.map(x=>x.alt).filter(v=>v!=null),tops=a.map(x=>x.top).filter(v=>v>0),gun=a.map(x=>x.gun).filter(v=>v!=null);
   let km=tops.length>1?Math.max(...tops)-Math.min(...tops):0;if(km<.1&&gun.length>1)km=Math.max(...gun)-Math.min(...gun);
   // tablodaki km çevrimdışı kısmı saymamış olabilir: GPS yolu daha uzunsa onu al
-  let path=0;for(let i=1;i<gp.length;i++){const d=hv(gp[i-1].lat,gp[i-1].lon,gp[i].lat,gp[i].lon),h=(gp[i].t-gp[i-1].t)/36e5;if(d>.03&&d/h<200)path+=d}
+  let path=0;for(let i=1;i<gp.length;i++){const d=hv(gp[i-1].lat,gp[i-1].lon,gp[i].lat,gp[i].lon),h=(gp[i].t-gp[i-1].t)/36e5;if(h>0&&d>.03&&d/h<200)path+=d}
   km=Math.max(km,path);
   const s0=sv.length?sv[0].soc:c.pre,s1=sv.length?sv.at(-1).soc:null,kwh=s0!=null&&s1!=null&&s0>s1?(s0-s1)*CFG.kwh/100:null,o=[...a].reverse().find(x=>x.ort>0);
-  const tv=a.map(x=>x.temp).filter(x=>x!=null);
-  return{t0:a[0].t,t1:c.end,km,s0,s1,kwh,tmp:tv.length?tv.reduce((p,q)=>p+q,0)/tv.length:null,cons:kwh&&km>=2?kwh/km*100:o?o.ort:kwh&&km>.5?kwh/km*100:null,lat:gp.at(-1)?.lat,lon:gp.at(-1)?.lon,name:a.findLast(row=>row.name)?.name||a.findLast(row=>row.gn)?.gn}}).filter(t=>t.km>.2);
- // ŞARJ: tablodaki SOC değerlerinden çıkarılır. Araç sürüşte değilken SOC en az CFG.minCharge puan artarsa şarj kaydedilir.
- // Araç kapalıyken şarj olduysa (arada satır yoksa) önceki son SOC ile sonraki ilk SOC karşılaştırılır (örn. %19 → %100).
+  const tv=a.map(x=>x.temp).filter(x=>x!=null),cons=kwh&&km>=2?kwh/km*100:o?o.ort:kwh&&km>.5?kwh/km*100:null;
+  const ek=alts.length>1?elevKwh(alts[0],alts.at(-1)):0,consFlat=cons!=null&&km>=CFG.minTripKm?Math.max(CFG.minCons,Math.min(CFG.maxCons,cons-ek/km*100)):cons;
+  const dr=a.filter(isD),dh=dr.length>1?(dr.at(-1).t-dr[0].t)/36e5:0,spd=dh>.03?km/dh:CFG.baseSpeed;
+  return{t0:a[0].t,t1:c.end,km,spd,s0,s1,kwh,tmp:tv.length?tv.reduce((p,q)=>p+q,0)/tv.length:null,cons,consFlat,dAlt:alts.length>1?alts.at(-1)-alts[0]:0,lat:gp.at(-1)?.lat,lon:gp.at(-1)?.lon,name:a.findLast(row=>row.name)?.name||a.findLast(row=>row.gn)?.gn}}).filter(t=>t.km>.2);
+ // ŞARJ: tablodaki SOC değerlerinden çıkarılır
  const MINC=CFG.minCharge,DIP=.3,PLAT=15*6e4,ch=[];let p=null,op=null,g2=null;
  const fin=()=>{if(op&&op.s1-op.s0>=MINC)ch.push(op);op=null};
  for(const r of rows){g2=geoUpd(g2,r);if(r.soc==null)continue;r.g=g2;
   if(p){
    const up=r.soc-p.soc,still=r.t-p.t>=3e5&&hasCoords(p.g)&&hasCoords(r.g)&&hv(p.g.lat,p.g.lon,r.g.lat,r.g.lon)<1;
-   if(isD(p)&&isD(r)&&r.t-p.t<HARD&&!(up>=CFG.jump||(up>=MINC&&still)))fin();                  // sürüşteyken SOC artışı (rejeneratif fren) şarj sayılmaz
+   if(isD(p)&&isD(r)&&r.t-p.t<HARD&&!(up>=CFG.jump||(up>=MINC&&still)))fin();
    else{
     if(op){
-     if(r.soc>op.s1&&r.t-op.t1<HARD){op.s1=r.soc;op.t1=r.t}   // SOC yükselmeye devam ediyor
-     else if(r.soc<op.s0+MINC&&r.soc<op.s1-DIP)op=null;       // artış geri döndü: ölçüm sapması, şarj değil
+     if(r.soc>op.s1&&r.t-op.t1<HARD){op.s1=r.soc;op.t1=r.t}
+     else if(r.soc<op.s0+MINC&&r.soc<op.s1-DIP)op=null;
      else if(r.soc>op.s1||r.soc<op.s1-DIP||r.t-op.t1>PLAT)fin()}
     if(!op&&r.soc>p.soc)op={t0:p.t,t1:r.t,s0:p.soc,s1:r.soc,lat:p.g?.lat,lon:p.g?.lon,name:p.g?.name};
     if(op&&isD(r))fin()}}
   p=r}
  fin();
  const charges=ch.map(c=>({...c,kwh:(c.s1-c.s0)*CFG.kwh/100}));
- const last=rows.at(-1),ls=[...rows].reverse().find(r=>r.soc!=null),lt=[...rows].reverse().find(r=>r.temp!=null);
- return{trips,charges,tops:rows.filter(r=>r.top>0).map(r=>[r.t,r.top]),soc:ls?ls.soc:null,temp:lt?lt.temp:null,last:last.t,geo,st:isD(last)&&Date.now()-last.t<6e5?'Sürüş':isC(last)?'Şarj':'P'}}
+ const last=rows.at(-1),ls=[...rows].reverse().find(r=>r.soc!=null),lt=[...rows].reverse().find(r=>r.temp!=null),la=[...rows].reverse().find(r=>r.alt!=null);
+ return{trips,charges,tops:rows.filter(r=>r.top>0).map(r=>[r.t,r.top]),soc:ls?ls.soc:null,temp:lt?lt.temp:null,alt:la?la.alt:null,last:last.t,geo,st:isD(last)&&Date.now()-last.t<6e5?'Sürüş':isC(last)?'Şarj':'P'}}
 
-/* ---- Menzil tahmini ---- */
-// Sıcaklığa göre beklenen tüketim (kWh/100 km)
-function expCons(T){
- const w=CFG.kwh/CFG.rangeWarm*100,c=CFG.kwh/CFG.rangeCold*100;
- if(T==null||T>=CFG.coldStart)return w;
- const k=Math.min((CFG.coldStart-T)/(CFG.coldStart-CFG.coldFull),1);
- return w+(c-w)*k}
-// Kalan enerji / (son sürüşlerin bugünkü sıcaklığa çevrilmiş ortalama tüketimi)
-function estRange(D,raw){
- if(D.soc==null)return null;
- const Tn=D.temp,base=expCons(Tn);let km=0,w=0;
- for(const t of [...D.trips].reverse()){
-  if(!t.cons||t.km<3)continue;
-  const adj=t.cons*base/expCons(t.tmp!=null?t.tmp:Tn);
-  km+=t.km;w+=adj*t.km;if(km>=CFG.window)break}
- const cons=(w+base*CFG.prior)/(km+CFG.prior),K=raw?1:(getCal()||{k:1}).k;
- return{km:D.soc/100*CFG.kwh/cons*100*K,cons:cons/K}}
+/* ---- Ortak Tüketim & Menzil Motoru (Site + Widget'lar + Kestirmeler) ---- */
+// Sıcaklığa ve ortalama hıza göre beklenen düz yol referans tüketimi (kWh/100 km)
+function expCons(T,spd=CFG.baseSpeed){
+ let b=(CFG.refWarm+CFG.refCold)/2;
+ if(T!=null&&Number.isFinite(T)){
+  if(T>=CFG.warmTemp)b=CFG.refWarm;
+  else if(T<=CFG.coldFull)b=CFG.refCold;
+  else b=CFG.refWarm+(CFG.refCold-CFG.refWarm)*((CFG.warmTemp-T)/(CFG.warmTemp-CFG.coldFull))}
+ return b*hizCarpani(spd)}
+
+// Kalan enerji / (son sürüşlerin rakımdan arındırılıp hedef sıcaklık ve hıza çevrilmiş ağırlıklı tüketimi)
+function estRange(D,raw,targetSpd=CFG.baseSpeed,targetTemp=D?.temp,calOverride=null){
+ if(!D||D.soc==null)return null;
+ const Tn=targetTemp!=null?targetTemp:D.temp,base=expCons(Tn,targetSpd);let km=0,w=0,n=0;
+ for(const t of [...(D.trips||[])].reverse()){
+  const cf=t.consFlat??t.cons;
+  if(!cf||t.km<CFG.minTripKm)continue;
+  const adj=cf*base/expCons(t.tmp!=null?t.tmp:Tn,t.spd||CFG.baseSpeed);
+  const eff=Math.min(t.km,CFG.maxTripKm,CFG.window-km);
+  if(eff<=0)break;
+  km+=eff;w+=adj*eff;n++}
+ const rawCons=Math.max(CFG.minCons,Math.min(CFG.maxCons,(w+base*CFG.prior)/(km+CFG.prior)));
+ const K=raw?1:(calOverride&&calOverride>.3&&calOverride<2?calOverride:(getCal()||{k:1}).k),cons=rawCons/K;
+ return{km:D.soc/100*CFG.kwh/cons*100,cons,rawCons,winKm:km,tripCount:n,k:K}}
+
+/* Rota / Eve Varış şarj tahmini (hız + sıcaklık + rakım profili dahil) */
+function rotaHesapla(o={}){
+ const veri=o.D||D;
+ const soc=num(o.soc)??veri?.soc,km=num(o.km)||0,dk=num(o.dk)||0;
+ const sicaklik=num(o.sicaklik)??veri?.temp;
+ const hiz=num(o.hedefHiz)||(dk>0&&km>0?km/(dk/60):CFG.baseSpeed);
+ const bazEst=veri&&!veri.demo&&veri.soc!=null?estRange(veri,false,CFG.baseSpeed,sicaklik,o.calK):null;
+ const duzBaz=bazEst?bazEst.cons:expCons(sicaklik,CFG.baseSpeed);
+ const t=Math.max(CFG.minCons,Math.min(CFG.maxCons,duzBaz*hizCarpani(hiz)));
+ let yukKwh=0;
+ if(Array.isArray(o.rakim)&&o.rakim.length>1){
+  for(let i=1;i<o.rakim.length;i++)yukKwh+=elevKwh(num(o.rakim[i-1]),num(o.rakim[i]))}
+ const kwh=Math.max(0,km*t/100+yukKwh),harcanan=kwh/CFG.kwh*100;
+ return{duzBaz,t,hiz,kwh,yukKwh,harcanan,varis:soc!=null?Math.round(soc-harcanan):null}}
+
+/* Widget ve Kestirmeler için doğrudan veri & hesaplama köprüsü */
+window.rotaHesapla=rotaHesapla;
+window.elevKwh=elevKwh;
+window.hizCarpani=hizCarpani;
+window.siteBridge=async function(opts={}){
+ try{
+  if(opts.link)applySet({plate:opts.plate||'',link:opts.link});
+  else if(opts.id){CFG.csv='';CFG.id=String(opts.id).trim();CFG.gid=String(opts.gid||'').trim();if(opts.plate)CFG.plate=String(opts.plate).trim().toUpperCase()}
+  else loadSet();
+  if(!CFG.id&&!CFG.csv)return{ok:false,err:'Tablo bağlantısı yok'};
+  const rows=await fetchRows(num(opts.days)||45);
+  if(!rows||!rows.some(r=>r.soc!=null||r.speed!=null||hasCoords(r)))return{ok:false,err:'Tabloda araç verisi yok'};
+  const data=analyze(rows);
+  if(opts.applyDel!==false)applyDel(data);
+  if(data.temp==null&&opts.sicaklik!=null)data.temp=num(opts.sicaklik);
+  if(data.temp==null&&hasCoords(data.geo)){
+   try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${data.geo.lat}&longitude=${data.geo.lon}&current=temperature_2m`);
+    if(r.ok){const j=await r.json();data.temp=num(j?.current?.temperature_2m)}}catch(e){}}
+  D=data;
+  const calK=num(opts.calK);
+  const est=estRange(data,false,CFG.baseSpeed,data.temp,calK);
+  const bg=sod(Date.now()),td=data.trips.filter(t=>sod(t.t0)===bg),bugunKm=td.reduce((a,t)=>a+t.km,0);
+  const avgW=L=>{const c=L.filter(t=>t.cons),k=c.reduce((a,t)=>a+t.km,0);return k?c.reduce((a,t)=>a+t.cons*t.km,0)/k:null};
+  const ch=data.charges.at(-1);let sonSarjKm=null,sonSarjCons=null;
+  if(ch){const sc=data.trips.filter(t=>t.t0>=ch.t1-6e4),bf=data.tops.filter(x=>x[0]<=ch.t1).at(-1),af=data.tops.filter(x=>x[0]>ch.t1).map(x=>x[1]);
+   sonSarjKm=Math.max(sc.reduce((a,t)=>a+t.km,0),bf&&af.length?Math.max(...af)-bf[1]:0);sonSarjCons=avgW(sc)}
+  const adres=opts.adresIste?await resolveAddr(data.geo):(data.geo?.name||'');
+  const rota=(opts.km!=null||opts.hedefHiz!=null)?rotaHesapla({...opts,D:data,calK}):null;
+  return{ok:true,soc:data.soc,temp:data.temp,last:data.last,yasDk:data.last?(Date.now()-data.last)/6e4:null,
+   st:data.st,durum:data.st==='Sürüş'?'D':'P',lat:data.geo?.lat??null,lon:data.geo?.lon??null,alt:data.alt??null,
+   konumAdi:data.geo?.name||'',adres,cons:est?est.cons:null,rawCons:est?est.rawCons:null,
+   rangeKm:est?Math.round(est.km):null,rangeExact:est?est.km:null,range100:est?Math.round(CFG.kwh/est.cons*100):null,
+   winKm:est?est.winKm:0,tripCount:est?est.tripCount:0,bugunKm,bugunCons:avgW(td),sonSarjKm,sonSarjCons,rota,
+   cfg:{kwh:CFG.kwh,mass:CFG.mass,baseSpeed:CFG.baseSpeed,hwySpeed:CFG.hwySpeed,minCons:CFG.minCons,maxCons:CFG.maxCons}}
+ }catch(err){return{ok:false,err:String(err?.message||err)}}};
+
 /* ---- Menzil kalibrasyonu: aracın gösterdiği menzile göre katsayı (bu cihazda saklanır) ---- */
 const CALK='mp_cal';
 function getCal(){try{const c=JSON.parse(localStorage.getItem(CALK)||'null');return c&&c.k>.3&&c.k<2?c:null}catch(e){return null}}
@@ -284,7 +364,7 @@ function calReset(){try{localStorage.removeItem(CALK)}catch(e){}const m=$('#calm
 function demo(){const T=[],C=[],now=Date.now(),L=['Kartal, Martı Sokağı','Kartal, Akyürek Sokağı','Ümraniye, Divit Sokağı','Kartal, Ankara Caddesi','Kartal, Füsun Sokağı'];let s=72,x=7;const R=()=>(x=x*16807%2147483647)/2147483647;
  for(let d=14;d>=0;d--)for(let i=0,n=1+Math.floor(R()*3);i<n;i++){const t0=sod(now)-d*864e5+(8+i*4+R()*2)*36e5;if(t0>now-36e5)continue;const km=2+R()*(R()>.7?30:6),c=14+R()*14,kwh=km*c/100,ds=kwh/CFG.kwh*100;
   if(s<40){C.push({t0:t0-72e5,t1:t0-36e5,s0:Math.round(s),s1:Math.round(s+42),kwh:42*CFG.kwh/100,name:'Pendik, Küçük Koruma Sanayi Sitesi'});s+=42}
-  T.push({t0,t1:t0+km*2.2*6e4,km,s0:Math.round(s),s1:Math.round(s-ds),kwh,cons:c,name:L[Math.floor(R()*5)]});s-=ds}
+  T.push({t0,t1:t0+km*2.2*6e4,km,spd:45,s0:Math.round(s),s1:Math.round(s-ds),kwh,cons:c,consFlat:c,name:L[Math.floor(R()*5)]});s-=ds}
  return{trips:T,charges:C,soc:Math.round(s),temp:12,last:now-18e5,geo:{area:'Kartal, Martı Sokağı'},st:'P',demo:1}}
 
 /* Konum etiketi: tablodaki 'konum' adı varsa o; yoksa koordinattan "Mahalle, İlçe" (OpenStreetMap Nominatim, ücretsiz) */
@@ -317,6 +397,13 @@ const GP=[
   const d=await r.json();
   return [d.locality,d.city].filter((x,i,a)=>x&&a.indexOf(x)==i).join(', ')}
 ];
+async function resolveAddr(l){
+ const n=l?.area||l?.name;if(n)return String(n).trim();
+ if(!hasCoords(l))return '';
+ const k=l.lat.toFixed(3)+','+l.lon.toFixed(3);
+ if(GC[k])return GC[k];
+ for(const f of GP){try{const a=await f(l.lat,l.lon);if(a){GC[k]=a;try{localStorage.setItem('mp_gc',JSON.stringify(GC))}catch(e){}return a}}catch(e){}}
+ return ''}
 async function gpump(){
  if(GB||!GQ.length)return;GB=1;
  const k=GQ.shift(),[la,lo]=k.split(',');let n='';
@@ -362,21 +449,21 @@ document.addEventListener('touchend',()=>{if(!SW)return;const c=SW.c;if(SW.lock=
 // %21 ve üstü yeşil, %11–20 sarı, %10 ve altı kırmızı
 function batBar(soc){const v=Math.max(0,Math.min(100,Math.round(soc||0))),c=v>=21?'#34d058':v>=11?'#ffd60a':'#ff453a';
  return`<div class="sbar"><i style="width:${v}%;background:${c}"></i></div>`}
-function view(){let h='';const T=D.trips,C=D.charges,now=new Date();
- if(tab=='genel'){const R=estRange(D),lt=T.at(-1),TD=T.filter(t=>sod(t.t0)==sod(Date.now())),MO=T.filter(t=>inR(t.t0,'month')),td=TD.reduce((a,t)=>a+t.km,0),mo=MO.reduce((a,t)=>a+t.km,0),avg=L=>{const c=L.filter(t=>t.cons);return c.length?c.reduce((a,t)=>a+t.cons,0)/c.length:null},stat=(n,km,c)=>`<div class="card"><div class="s">${n}</div><div class="pair"><div class="v">${km} <small>km</small></div><div class="v ${cc(c)}">${f1(c)} <small>kWh/100</small></div></div></div>`,
-  ov=odoVal(),lc=D.geo?(hasCoords(D.geo)?`<a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination=${D.geo.lat},${D.geo.lon}">${pl(D.geo)}</a>`:pl(D.geo)):'';
+function view(){let h='';const T=D.trips,C=D.charges;
+ if(tab=='genel'){const R=estRange(D),
+  ov=odoVal(),lc=D.geo?(hasCoords(D.geo)?`<a id="konum-adres" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination=${D.geo.lat},${D.geo.lon}">${pl(D.geo)}</a>`:`<span id="konum-adres">${pl(D.geo)}</span>`):'';
   h=`<div class="hero"><h1>${escH(CFG.car.replace(/^Renault\s+/i,''))}</h1>
   <div class="plate">${CFG.plate?escH(CFG.plate):`<a href="#" onclick="tab='ayar';draw();return false">Plaka ekle</a>`}</div>
   <div class="soc">${D.soc!=null?f0(D.soc)+'<small>%</small>':'–'}</div>
   ${batBar(D.soc)}
-  <div class="rng">${R?f0(R.km)+' km':'–'}</div>
-  ${R?`<div class="rngs">%100 = ${f0(CFG.kwh/R.cons*100)} km</div>`:''}</div>
+  <div class="rng" id="menzil">${R?f0(R.km)+' km':'–'}</div>
+  ${R?`<div class="rngs">Tahmini ${f1(R.cons)} kWh/100 · %100 = ${f0(CFG.kwh/R.cons*100)} km</div>`:''}</div>
   <div class="stage"><div class="corn">${ov!=null?`<span class="t1"><em>Kilometre</em><b>${f0(ov)} km</b></span>`:''}${D.temp!=null?`<span class="t2"><em>Sıcaklık</em><b>${f0(D.temp)}°C</b></span>`:''}</div>${car()}</div>
   <div class="info"><div>Son görülme: ${dlab(D.last).split(' · ')[0]} <b>${hm(D.last)}</b> · ${ago(D.last)}</div><div>${lc}</div></div>
 `}
- else if(tab=='surus'){const L=T.filter(t=>inR(t.t0,fl)).reverse(),km=L.reduce((a,t)=>a+t.km,0),cs=L.filter(t=>t.cons),av=cs.length?cs.reduce((a,t)=>a+t.cons,0)/cs.length:null;
+ else if(tab=='surus'){const L=T.filter(t=>inR(t.t0,fl)).reverse(),km=L.reduce((a,t)=>a+t.km,0),cs=L.filter(t=>t.cons),ckm=cs.reduce((a,t)=>a+t.km,0),av=ckm?cs.reduce((a,t)=>a+t.cons*t.km,0)/ckm:null;
   h=`<h1>Sürüşler</h1>${tabs(['today','month','m1','m2','all'],fl,'fl')}
-  <div class="grid"><div class="card"><div class="s">Sürüş</div><div class="v">${L.length}</div></div><div class="card"><div class="s">Mesafe</div><div class="v">${f1(km)} <small>km</small></div></div><div class="card"><div class="s">Ortalama</div><div class="v">${f1(av)} <small>kWh</small></div></div></div>`;
+  <div class="grid"><div class="card"><div class="s">Sürüş</div><div class="v">${L.length}</div></div><div class="card"><div class="s">Mesafe</div><div class="v">${f1(km)} <small>km</small></div></div><div class="card"><div class="s">Ortalama</div><div class="v">${f1(av)} <small>kWh/100</small></div></div></div>`;
   let ld='';for(const t of L){const d=dlab(t.t0);if(d!=ld){h+=`<h2>${d}</h2>`;ld=d}h+=trCard(t)}if(!L.length)h+='<div class="card s">Bu aralıkta sürüş yok</div>'}
  else if(tab=='sarj'){const M=C.filter(c=>inR(c.t0,cf)),tot=M.reduce((a,c)=>a+c.kwh,0),k=OFF[cf]||0,ttl=cf=='all'?'Toplam şarj edilen':mName(k)+"'"+['ta','ta','ta','da','ta','da','da','ta','de','de','da','ta'][mStart(k).getMonth()]+' şarj edilen';
   h=`<h1>Şarj</h1>${tabs(['month','m1','m2','all'],cf,'cf')}<div class="card"><div class="s">${ttl}</div><div class="big">${f1(tot)} <small class="s" style="font-size:14px">kWh</small></div><div class="grid" style="margin:12px 0 0;grid-template-columns:1fr 1fr"><div class="card"><div class="s">Şarj sayısı</div><div class="v">${M.length}</div></div><div class="card"><div class="s">Şarj başına ort.</div><div class="v">${M.length?f1(tot/M.length):'–'} <small>kWh</small></div></div></div></div><h2>Son şarjlar</h2>${[...M].reverse().map(chCard).join('')||'<div class="card s">Bu aralıkta şarj kaydı yok</div>'}<div class="foot">Şarj, tablodaki batarya yüzdesi en az ${CFG.minCharge} puan arttığında kaydedilir. Araç kapalıyken yapılan şarjlar (örn. %19 → %100), araç tekrar açılıp yeni veri gelince eklenir.</div>`}
@@ -405,15 +492,16 @@ function view(){let h='';const T=D.trips,C=D.charges,now=new Date();
 function draw(){$('#nav').innerHTML=TABS.map(t=>`<button class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';draw();scrollTo(0,0)"><svg viewBox="0 0 24 24">${IC[t[2]]}</svg>${t[1]}</button>`).join('');$('#v').innerHTML=view()}
 const $=s=>document.querySelector(s);
 /* ---- Araç görseli (bu cihazda saklanır) ---- */
+const PMAP=typeof PRESETS==='object'&&PRESETS?PRESETS:{};
 let CARIMG=null,CARSRC=null,RAWC=null,CMSG='Fotoğraf seçince otomatik kaydedilir ve Genel sayfasında görünür.',PRQ=0;
 try{CARIMG=JSON.parse(localStorage.getItem('mp_car')||'null');CARSRC=JSON.parse(localStorage.getItem('mp_car_src')||'null')}catch(e){}
 if(CARSRC&&CARSRC.r)loadRaw(CARSRC.r);
 let CARSEL='',OWNOPEN=false;try{CARSEL=localStorage.getItem('mp_car_sel')||''}catch(e){}
 if(!CARSEL&&CARIMG)CARSEL='custom';
-const carSrc=()=>CARSEL=='custom'&&CARIMG?{u:CARIMG.u,a:CARIMG.a}:PRESETS[CARSEL]?{u:PRESETS[CARSEL].u,a:1}:null;
+const carSrc=()=>CARSEL=='custom'&&CARIMG?{u:CARIMG.u,a:CARIMG.a}:PMAP[CARSEL]?{u:PMAP[CARSEL].u,a:1}:null;
 const car=()=>{const c=carSrc();return c?`<div class="carw${c.a?'':' ph'}"><img class="car${c.a?'':' photo'}" src="${escH(c.u)}" alt="${CFG.car}" decoding="async"></div>`:`<button class="addcar" onclick="goCar()">🚗 Araç görseli seç</button>`};
 const goCar=()=>{tab='ayar';draw();const g=$('.pgrid');if(g)g.scrollIntoView({block:'center'})};
-function gridHTML(){return `<div class="pgrid">${Object.keys(PRESETS).map(k=>`<button class="pit${CARSEL==k?' on':''}" data-k="${k}" onclick="pickPreset('${k}')"><img src="${PRESETS[k].u}" alt=""><span>${PRESETS[k].n}</span></button>`).join('')}${CARIMG?`<button class="pit${CARSEL=='custom'?' on':''}" data-k="custom" onclick="pickPreset('custom')"><img src="${escH(CARIMG.u)}" alt=""><span>Benim</span></button>`:''}<button class="pit add" onclick="addOwn()"><b>＋</b><span>Resim ekle</span></button></div>`}
+function gridHTML(){return `<div class="pgrid">${Object.keys(PMAP).map(k=>`<button class="pit${CARSEL==k?' on':''}" data-k="${k}" onclick="pickPreset('${k}')"><img src="${PMAP[k].u}" alt=""><span>${PMAP[k].n}</span></button>`).join('')}${CARIMG?`<button class="pit${CARSEL=='custom'?' on':''}" data-k="custom" onclick="pickPreset('custom')"><img src="${escH(CARIMG.u)}" alt=""><span>Benim</span></button>`:''}<button class="pit add" onclick="addOwn()"><b>＋</b><span>Resim ekle</span></button></div>`}
 function pickPreset(k){if(k=='custom'&&!CARIMG)return;CARSEL=k;try{localStorage.setItem('mp_car_sel',k)}catch(e){}
  document.querySelectorAll('.pit[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k==k));
  const m=$('#pm');if(m)m.innerHTML='<span class="g">✓ Seçildi.</span> <a href="#" onclick="tab=\'genel\';draw();scrollTo(0,0);return false">Genel sayfasında gör →</a>'}
@@ -431,29 +519,24 @@ function crop(c){const W=c.width,H=c.height,d=c.getContext('2d',{willReadFrequen
 /* Arka plan temizleme çekirdeği: d = RGBA Uint8ClampedArray (yerinde değiştirilir) */
 function cutCore(d,W,H,tol){
  const N=W*H,T1=10+tol*.6,TS=5+tol*.08,LO=T1*.45,HI=T1*1.5;
- /* 1) Kenar piksellerinden arka plan paleti çıkar */
  const bw=Math.max(2,Math.round(Math.min(W,H)*.015)),bins=new Map();let tot=0;
  const samp=p=>{const i=p*4,k=((d[i]>>4)<<8)|((d[i+1]>>4)<<4)|(d[i+2]>>4);let e=bins.get(k);if(!e){e=[0,0,0,0];bins.set(k,e)}e[0]++;e[1]+=d[i];e[2]+=d[i+1];e[3]+=d[i+2];tot++};
  for(let y=0;y<H;y++){const edge=y<bw||y>=H-bw;if(edge){for(let x=0;x<W;x++)samp(y*W+x)}else{for(let x=0;x<bw;x++){samp(y*W+x);samp(y*W+W-1-x)}}}
  const pal=[...bins.values()].filter(e=>e[0]>=tot*.03).sort((a,b)=>b[0]-a[0]).slice(0,12).map(e=>[e[1]/e[0],e[2]/e[0],e[3]/e[0]]);
  if(!pal.length)return{ok:false,msg:'Arka plan rengi belirlenemedi.'};
- /* 2) Her pikselin arka plan paletine uzaklığı (algısal ağırlıklı) */
  const dp=new Uint8Array(N),pi=new Uint8Array(N);
  for(let p=0;p<N;p++){const i=p*4,r=d[i],g=d[i+1],b=d[i+2];let best=1e9,bj=0;
   for(let j=0;j<pal.length;j++){const q=pal[j],dr=r-q[0],dg=g-q[1],db=b-q[2],v=2*dr*dr+4*dg*dg+3*db*db;if(v<best){best=v;bj=j}}
   dp[p]=Math.min(255,Math.sqrt(best/9));pi[p]=bj}
- /* kenarların yeterince düz olup olmadığını kontrol et */
  let cov=0,cn=0;const chk=p=>{cn++;if(dp[p]<=T1)cov++};
  for(let x=0;x<W;x++){chk(x);chk((H-1)*W+x)}for(let y=0;y<H;y++){chk(y*W);chk(y*W+W-1)}
  if(cov/cn<.35)return{ok:false,msg:'Arka plan düz değil (sokak, bina vb.), otomatik temizleme güvenilir olmaz.'};
- /* 3) Kenarlardan yayılan bölge büyütme: gradyanlı stüdyo fonlarını da yakalar */
  const bg=new Uint8Array(N),st=new Int32Array(N);let sp=0;
  const seed=p=>{if(!bg[p]&&dp[p]<=T1){bg[p]=1;st[sp++]=p}};
  for(let x=0;x<W;x++){seed(x);seed((H-1)*W+x)}for(let y=0;y<H;y++){seed(y*W);seed(y*W+W-1)}
  const step=(p,q)=>{if(bg[q])return;let ok=dp[q]<=T1;if(!ok&&dp[q]<=T1*1.7){const i=p*4,j=q*4,dr=d[i]-d[j],dg=d[i+1]-d[j+1],db=d[i+2]-d[j+2];ok=Math.sqrt((2*dr*dr+4*dg*dg+3*db*db)/9)<=TS}
   if(ok){bg[q]=1;st[sp++]=q}};
  while(sp){const p=st[--sp],cx=p%W;if(cx>0)step(p,p-1);if(cx<W-1)step(p,p+1);if(p>=W)step(p,p-W);if(p<N-W)step(p,p+W)}
- /* 4) Ön plan bileşenleri: yalnızca en büyüğünü (aracı) ve büyük parçalarını tut */
  const lab=new Int32Array(N),sizes=[0];let nl=0;
  for(let s=0;s<N;s++){if(bg[s]||lab[s])continue;nl++;let n=0;lab[s]=nl;st[0]=s;sp=1;
   while(sp){const p=st[--sp];n++;const cx=p%W;
@@ -468,7 +551,6 @@ function cutCore(d,W,H,tol){
  const ratio=fg/N;
  if(ratio<.04)return{ok:false,msg:'Araç ayırt edilemedi, hassasiyeti azaltmayı deneyin.'};
  if(ratio>.93)return{ok:false,msg:'Arka plan ayrılamadı, hassasiyeti artırmayı deneyin.'};
- /* 5) Kenar bandı (2 px): yumuşak alfa */
  const A=new Uint8Array(N),band=new Uint8Array(N);
  for(let p=0;p<N;p++)A[p]=bg[p]?0:255;
  let cur=Uint8Array.from(bg);
@@ -477,19 +559,16 @@ function cutCore(d,W,H,tol){
    if((cx>0&&cur[p-1])||(cx<W-1&&cur[p+1])||(p>=W&&cur[p-W])||(p<N-W&&cur[p+W])){nx[p]=1;band[p]=1}}
   cur=nx}
  for(let p=0;p<N;p++)if(band[p]){const t=Math.min(1,Math.max(0,(dp[p]-LO)/(HI-LO)));A[p]=Math.round(t*t*(3-2*t)*255)}
- /* bant içinde 3x3 yumuşatma */
  const A2=Uint8Array.from(A);
  for(let p=0;p<N;p++){if(!band[p])continue;const cx=p%W,cy=(p-cx)/W;let s=0,n=0;
   for(let dy=-1;dy<=1;dy++){const y=cy+dy;if(y<0||y>=H)continue;for(let dx=-1;dx<=1;dx++){const x=cx+dx;if(x<0||x>=W)continue;s+=A[y*W+x];n++}}
   A2[p]=s/n}
- /* 6) Renk bulaşmasını temizle (kenarda arka plan rengi sızıntısı) ve alfayı yaz */
  for(let p=0;p<N;p++){const i=p*4,a=A2[p];
   if(band[p]&&a>12&&a<250){const q=pal[pi[p]],k=a/255;for(let c=0;c<3;c++){const v=(d[i+c]-(1-k)*q[c])/k;d[i+c]=v<0?0:v>255?255:v}}
   d[i+3]=a}
  return{ok:true,ratio}}
 
 function cutBg(src,tol){const c=cv(src,99999),x=c.getContext('2d',{willReadFrequently:true}),id=x.getImageData(0,0,c.width,c.height),r=cutCore(id.data,c.width,c.height,tol);if(r.ok){x.putImageData(id,0,0);r.c=c}return r}
-/* Otomatik hassasiyet: tolerans artarken alanın ilk kez durulduğu (arka plan temizlenmiş, araç henüz yenmemiş) noktayı seçer */
 function autoTol(src){const c=cv(src,480),x=c.getContext('2d',{willReadFrequently:true}),id=x.getImageData(0,0,c.width,c.height),T=[5,10,15,20,30,40,50,60,75],R=T.map(t=>{const r=cutCore(new Uint8ClampedArray(id.data),c.width,c.height,t);return r.ok?r.ratio:null});
  for(let i=0;i<T.length-1;i++)if(R[i]!=null&&R[i+1]!=null&&Math.abs(R[i+1]-R[i])<.015)return T[i+1];
  return 40}
@@ -504,7 +583,6 @@ function carUI(){const o=CARSRC,can=!!o&&!o.alpha,on=can&&o.use,t=o?o.tol:40;
  <label class="sw"><span>Arka planı temizle<small class="s" style="display:block;margin-top:2px">Düz veya yumuşak geçişli (stüdyo) arka planlarda en iyi sonucu verir.</small></span><input type="checkbox" id="in-bg" onchange="togBg()" ${on?'checked':''} ${can?'':'disabled'}></label>
  <div id="tolw" style="margin-top:8px;${on?'':'display:none'}"><div class="row s"><span>Hassasiyet</span><b id="tv" style="color:var(--t)">${t}</b></div><input type="range" class="rg" id="in-t" min="0" max="100" value="${t}" oninput="tolIn(this)" onchange="commit()"><div class="row s"><span>Daha az sil</span><span>Daha çok sil</span></div></div>
  <div id="cm" class="s" style="margin-top:8px">${CMSG}</div></div>`}
-/* Görseli işle: fin=false hızlı önizleme, fin=true tam kalite */
 function compute(fin){const o=CARSRC;let c=RAWC,a=!!o.alpha,msg='';
  if(a)c=crop(c);else if(o.use){const r=cutBg(fin?c:cv(c,640),o.tol);if(r.ok){c=crop(r.c);a=true}else msg=r.msg}
  return{c,a,msg}}
@@ -514,7 +592,7 @@ function commit(){if(!CARSRC)return;if(!RAWC){loadRaw(CARSRC.r,commit);return}
  try{localStorage.setItem('mp_car',JSON.stringify({u,a:a?1:0}))}catch(e){cmsg('<span class="o">Kaydedilemedi (tarayıcı alanı dolu olabilir). Daha küçük bir görsel deneyin.</span>');return}
  CARIMG={u,a:a?1:0};try{localStorage.setItem('mp_car_src',JSON.stringify(CARSRC))}catch(e){}
  CARSEL='custom';try{localStorage.setItem('mp_car_sel','custom')}catch(e){}const gg=$('.pgrid');if(gg)gg.outerHTML=gridHTML();
- showPrev(u,a);const rm=$('#in-bg');
+ showPrev(u,a);
  const go=' <a href="#" onclick="tab=\'genel\';draw();scrollTo(0,0);return false">Genel sayfasında gör →</a>';
  cmsg(r.msg?`<span class="o">⚠ ${r.msg}</span> Görsel arka planıyla kaydedildi, köşeler yuvarlatıldı.${go}`
   :CARSRC.alpha?`<span class="g">✓ Kaydedildi.</span> Saydam arka plan algılandı, görsel gölgelenerek gösterilir.${go}`
@@ -572,10 +650,18 @@ async function saveSet(){const p=$('#in-p').value.trim().toUpperCase(),l=$('#in-
 function resetSet(){try{localStorage.removeItem(SK)}catch(e){}applySet({});draw();load()}
 async function load(){let rows,err='';try{if(!CFG.id&&!CFG.csv)throw Error('nolink');rows=await fetchRows()}catch(e){err=e.message=='nolink'?'Henüz Google Sheet linki girilmedi. Ayarlar sekmesinden linki yapıştırın.':'Tablo okunamadı. Link doğru mu, paylaşım “Bağlantıya sahip herkes: Görüntüleyen” mi, kontrol edin.'}
  LASTERR=err;LASTN=rows?rows.length:0;LASTK=rows?rows.filter(r=>r.name).length:0;
- D=rows&&rows.some(r=>r.soc!=null||r.speed!=null||hasCoords(r))?analyze(rows):demo();applyDel(D);
+ D=rows&&rows.some(r=>r.soc!=null||r.speed!=null||hasCoords(r))?analyze(rows):demo();
+ if(!D.demo&&D.temp==null&&hasCoords(D.geo)){
+  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${D.geo.lat}&longitude=${D.geo.lon}&current=temperature_2m`);
+   if(r.ok){const j=await r.json();D.temp=num(j?.current?.temperature_2m)}}catch(e){}}
+ applyDel(D);
  $('#w').innerHTML=D.demo?`<div class="warn">${err||'Tabloda henüz araç verisi (SOC, hız, konum) yok.'} Şimdilik <b>örnek veriler</b> gösteriliyor.</div>`:'';if(tab!='ayar')draw();const el=$('#st');if(el&&tab=='ayar')el.innerHTML=statusTxt();const kn=$('#kmn');if(kn)kn.innerHTML=kmNote()}
-loadSet();load();setInterval(load,CFG.refresh*1e3);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});   // sayfaya dönünce hemen yenile
+const IS_WIDGET=new URLSearchParams(location.search).get('widget')==='1';
+loadSet();
+if(!IS_WIDGET){
+ load();setInterval(load,CFG.refresh*1e3);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});   // sayfaya dönünce hemen yenile
+}
 </script>
  <!-- ===== Genel sayfası eki: Günlük Sürüş + Son Şarjdan Bu Yana ===== -->
 <style>
@@ -609,7 +695,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()}); 
  const oldView=view;
  view=function(){const h=oldView();
   return tab=='genel'?`<div class="gen">${h.replace('<div class="info">',()=>cards()+'<div class="info">')}</div>`:h};
- if(D)draw();
+ if(D&&!IS_WIDGET)draw();
 })();
 </script>
 </body></html>
