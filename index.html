@@ -153,8 +153,8 @@ const CFG={id:'',gid:'',car:'Renault Megane E-Tech',plate:'',
  band:0.08,     // menzil aralığı (±). 0 yazarsan tek sayı gösterilir
  jump:2,        // iki sürüş kaydı arasında SOC bu kadar puan artarsa şarj molası kabul edilip sürüş bölünür
  minCharge:2,   // şarj sayılması için SOC'nin (tablodaki yüzde) en az kaç puan artması gerekir
- days:400,      // tablodan son kaç günün verisi okunsun (eski aylar ve Tümü için)
- refresh:60};   // otomatik yenileme (sn)
+ days:1095,      // tablodan son kaç günün verisi okunsun (eski aylar ve Tümü için)
+ refresh:30};   // otomatik yenileme (sn)
 /* ================== */
 const TR=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'],DAY=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
 const pad=n=>String(n).padStart(2,'0'),f1=n=>n==null?'–':n.toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1}),f0=n=>Math.round(n).toLocaleString('tr-TR');
