@@ -397,15 +397,17 @@ function calGo(){const m=$('#calm');
   const ko={k:Math.min(1.6,Math.max(.5,kmV/e.km)),shown:Math.round(kmV),est:Math.round(e.km),soc:newSoc,temp:D.temp,t:nowTs};
   try{localStorage.setItem(CALK,JSON.stringify(ko))}catch(x){m.innerHTML='<span class="o">Kaydedilemedi (gizli sekme olabilir).</span>';return}}
  if(window._rawRows&&window._rawRows.length){const nd=analyze(window._rawRows);nd.demo=false;applyDel(nd);D=nd}
- else if(D&&D.rawSoc!=null&&D.last){D.soc=applySocCal(D.rawSoc,D.last)}
+ else if(D&&D.rawSoc!=null){const sc=getSocCal();if(sc){D.soc=applySocCal(D.rawSoc??D.soc,nowTs,sc)}}
  m.innerHTML=calNote();
- if(typeof window.render==='function')window.render();
+ if(typeof draw==='function')draw();
+ else if(typeof window.render==='function')window.render();
  else{const v=$('#v');if(v&&typeof view==='function')v.innerHTML=view()}}
 function calReset(){try{localStorage.removeItem(CALK);localStorage.removeItem(SOCCALK)}catch(e){}
  if(window._rawRows&&window._rawRows.length){const nd=analyze(window._rawRows);nd.demo=false;applyDel(nd);D=nd}
- else if(D&&D.rawSoc!=null&&D.last){D.soc=D.rawSoc}
+ else if(D&&D.rawSoc!=null){D.soc=D.rawSoc}
  const m=$('#calm');if(m)m.innerHTML=calNote();
- if(typeof window.render==='function')window.render();
+ if(typeof draw==='function')draw();
+ else if(typeof window.render==='function')window.render();
  else{const v=$('#v');if(v&&typeof view==='function')v.innerHTML=view()}}
 
 /* ---- Örnek veri (tabloda henüz araç verisi yoksa) ---- */
@@ -502,7 +504,7 @@ function view(){let h='';const T=D.trips,C=D.charges;
   ov=odoVal(),lc=D.geo?(hasCoords(D.geo)?`<a id="konum-adres" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination=${D.geo.lat},${D.geo.lon}">${pl(D.geo)}</a>`:`<span id="konum-adres">${pl(D.geo)}</span>`):'';
   h=`<div class="hero"><h1>${escH(CFG.car.replace(/^Renault\s+/i,''))}</h1>
   <div class="plate">${CFG.plate?escH(CFG.plate):`<a href="#" onclick="tab='ayar';draw();return false">Plaka ekle</a>`}</div>
-  <div class="soc">${D.soc!=null?f0(D.soc)+'<small>%</small>':'–'}</div>
+  <div class="soc" id="genel-soc">${D.soc!=null?f0(D.soc)+'<small>%</small>':'–'}</div>
   ${batBar(D.soc)}
   <div class="rng" id="menzil">${R?f0(R.km)+' km':'–'}</div>
   ${R?`<div class="rngs">Tahmini ${f1(R.cons)} kWh/100 · %100 = ${f0(CFG.kwh/R.cons*100)} km</div>`:''}</div>
