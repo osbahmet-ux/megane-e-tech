@@ -309,7 +309,7 @@ function estRange(D,raw,targetSpd=CFG.baseSpeed,targetTemp=D?.temp,calOverride=n
   km+=eff;w+=adj*eff;n++}
  const rawCons=Math.max(CFG.minCons,Math.min(CFG.maxCons,(w+base*CFG.prior)/(km+CFG.prior)));
  const K=raw?1:(calOverride&&calOverride>.3&&calOverride<2?calOverride:(getCal()||{k:1}).k),cons=rawCons/K;
- return{km:((D.last&&getSocCal())?applySocCal(D.rawSoc??D.soc,D.last):D.soc)/100*CFG.kwh/cons*100,cons,rawCons,winKm:km,tripCount:n,k:K}}
+ const effSoc=(getSocCal()&&D.rawSoc!=null)?applySocCal(D.rawSoc,D.last):D.soc;return{km:effSoc/100*CFG.kwh/cons*100,cons,rawCons,winKm:km,tripCount:n,k:K}}
 
 /* Rota / Eve Varış şarj tahmini (rakim dizisi gerçek deniz seviyesi MSL metre cinsindendir) */
 function rotaHesapla(o={}){
@@ -368,7 +368,7 @@ window.siteBridge=async function(opts={}){
 const CALK='mp_cal',SOCCALK='mp_soc_cal';
 function getCal(){try{const c=JSON.parse(localStorage.getItem(CALK)||'null');return c&&c.k>.3&&c.k<2?c:null}catch(e){return null}}
 function getSocCal(){try{const c=JSON.parse(localStorage.getItem(SOCCALK)||'null');if(!c||!Number.isFinite(c.delta)||Math.abs(c.delta)>30)return null;return{delta:c.delta,since:Number(c.since)||0,shown:c.shown,rawSoc:c.rawSoc,t:c.t}}catch(e){return null}}
-function applySocCal(soc,t,calOverride=null){if(soc==null||!Number.isFinite(soc))return null;const c=calOverride!==null?calOverride:getSocCal();if(!c)return soc;const ts=Number(t)||Date.now();if(c.since&&ts<c.since)return soc;return Math.min(100,Math.max(0,soc+c.delta))}
+function applySocCal(soc,t,calOverride=null){if(soc==null||!Number.isFinite(soc))return null;const c=calOverride!==null?calOverride:getSocCal();if(!c)return soc;return Math.min(100,Math.max(0,soc+c.delta))}
 const calNote=()=>{const c=getCal(),s=getSocCal();
  if(!c&&!s)return 'Araçtaki batarya % ve menzili yan yana girip Güncelle\'ye basın. Bu an itibarıyla (geçmiş kayıtlar değişmeden) menzil kalibre edilir, sürüş ve şarj yüzdeleri güncellenen % ile devam eder.';
  const parts=[];
@@ -380,24 +380,26 @@ const calUI=()=>`<label class="s" style="display:block;margin-top:16px">Araç ka
 function calGo(){const m=$('#calm');
  const socV=num($('#in-soc')?.value),kmV=num($('#in-cal')?.value);
  if(socV==null&&kmV==null){m.innerHTML='<span class="o">Batarya % veya menzil km girin.</span>';return}
- if(!D||D.demo||D.soc==null){m.innerHTML='<span class="o">Önce gerçek tablo verisi okunmalı (Google Sheets bağlantısı).</span>';return}
+ if(!D||D.soc==null){m.innerHTML='<span class="o">Önce veri yüklenmeli.</span>';return}
  const nowTs=Date.now();
+ const rawSoc=(D.rawSoc!=null?D.rawSoc:D.soc);
+ D.rawSoc=rawSoc;
  let newSoc=D.soc;
  if(socV!=null){
   if(socV<0||socV>100){m.innerHTML='<span class="o">0–100 arası geçerli bir batarya % girin.</span>';return}
-  const rawSoc=(D.rawSoc!=null?D.rawSoc:D.soc);
   const delta=Math.round((socV-rawSoc)*10)/10;
   const so={delta,since:nowTs,shown:Math.round(socV),rawSoc:Math.round(rawSoc*10)/10,t:nowTs};
   try{localStorage.setItem(SOCCALK,JSON.stringify(so))}catch(x){m.innerHTML='<span class="o">Kaydedilemedi (gizli sekme olabilir).</span>';return}
-  newSoc=applySocCal(rawSoc,nowTs,so)}
+  newSoc=Math.min(100,Math.max(0,socV));
+  D.soc=newSoc;D.last=nowTs}
  if(kmV!=null){
   if(kmV<50||kmV>700){m.innerHTML='<span class="o">Geçerli bir menzil girin (km).</span>';return}
   const baseD={...D,soc:newSoc,rawSoc:newSoc,last:nowTs};
   const e=estRange(baseD,true);if(!e){m.innerHTML='<span class="o">Menzil hesaplanamadı.</span>';return}
   const ko={k:Math.min(1.6,Math.max(.5,kmV/e.km)),shown:Math.round(kmV),est:Math.round(e.km),soc:newSoc,temp:D.temp,t:nowTs};
   try{localStorage.setItem(CALK,JSON.stringify(ko))}catch(x){m.innerHTML='<span class="o">Kaydedilemedi (gizli sekme olabilir).</span>';return}}
- if(window._rawRows&&window._rawRows.length){const nd=analyze(window._rawRows);nd.demo=false;applyDel(nd);D=nd}
- else if(D&&D.rawSoc!=null){const sc=getSocCal();if(sc){D.soc=applySocCal(D.rawSoc??D.soc,nowTs,sc)}}
+ if(window._rawRows&&window._rawRows.length){const nd=analyze(window._rawRows);nd.demo=D.demo;applyDel(nd);D=nd}
+ else{const sc=getSocCal();if(sc){D.soc=applySocCal(D.rawSoc,nowTs,sc)}}
  m.innerHTML=calNote();
  if(typeof draw==='function')draw();
  else if(typeof window.render==='function')window.render();
