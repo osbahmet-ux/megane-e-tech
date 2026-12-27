@@ -396,8 +396,17 @@ function calGo(){const m=$('#calm');
   const e=estRange(baseD,true);if(!e){m.innerHTML='<span class="o">Menzil hesaplanamadı.</span>';return}
   const ko={k:Math.min(1.6,Math.max(.5,kmV/e.km)),shown:Math.round(kmV),est:Math.round(e.km),soc:newSoc,temp:D.temp,t:nowTs};
   try{localStorage.setItem(CALK,JSON.stringify(ko))}catch(x){m.innerHTML='<span class="o">Kaydedilemedi (gizli sekme olabilir).</span>';return}}
- m.innerHTML=calNote();if(typeof render==='function')render()}
-function calReset(){try{localStorage.removeItem(CALK);localStorage.removeItem(SOCCALK)}catch(e){}const m=$('#calm');if(m)m.innerHTML=calNote();if(typeof render==='function')render()}
+ if(window._rawRows&&window._rawRows.length){const nd=analyze(window._rawRows);nd.demo=false;applyDel(nd);D=nd}
+ else if(D&&D.rawSoc!=null&&D.last){D.soc=applySocCal(D.rawSoc,D.last)}
+ m.innerHTML=calNote();
+ if(typeof window.render==='function')window.render();
+ else{const v=$('#v');if(v&&typeof view==='function')v.innerHTML=view()}}
+function calReset(){try{localStorage.removeItem(CALK);localStorage.removeItem(SOCCALK)}catch(e){}
+ if(window._rawRows&&window._rawRows.length){const nd=analyze(window._rawRows);nd.demo=false;applyDel(nd);D=nd}
+ else if(D&&D.rawSoc!=null&&D.last){D.soc=D.rawSoc}
+ const m=$('#calm');if(m)m.innerHTML=calNote();
+ if(typeof window.render==='function')window.render();
+ else{const v=$('#v');if(v&&typeof view==='function')v.innerHTML=view()}}
 
 /* ---- Örnek veri (tabloda henüz araç verisi yoksa) ---- */
 function demo(){const T=[],C=[],now=Date.now(),L=['Kartal, Martı Sokağı','Kartal, Akyürek Sokağı','Ümraniye, Divit Sokağı','Kartal, Ankara Caddesi','Kartal, Füsun Sokağı'];let s=72,x=7;const R=()=>(x=x*16807%2147483647)/2147483647;
@@ -689,6 +698,7 @@ async function saveSet(){const p=$('#in-p').value.trim().toUpperCase(),l=$('#in-
 function resetSet(){try{localStorage.removeItem(SK)}catch(e){}applySet({});draw();load()}
 async function load(){let rows,err='';try{if(!CFG.id&&!CFG.csv)throw Error('nolink');rows=await fetchRows()}catch(e){err=e.message=='nolink'?'Henüz Google Sheet linki girilmedi. Ayarlar sekmesinden linki yapıştırın.':'Tablo okunamadı. Link doğru mu, paylaşım “Bağlantıya sahip herkes: Görüntüleyen” mi, kontrol edin.'}
  LASTERR=err;LASTN=rows?rows.length:0;LASTK=rows?rows.filter(r=>r.name).length:0;
+ if(rows&&rows.length)window._rawRows=rows;
  D=rows&&rows.some(r=>r.soc!=null||r.speed!=null||hasCoords(r))?analyze(rows):demo();
  if(!D.demo&&D.temp==null&&hasCoords(D.geo)){
   try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${D.geo.lat}&longitude=${D.geo.lon}&current=temperature_2m`);
