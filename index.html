@@ -180,6 +180,14 @@ nav{position:fixed;z-index:50}
 .acdc-card .acdc-sub{font-size:9.6px;color:var(--m);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.1px;line-height:1.3}
 .spd-leg{display:flex;justify-content:space-between;align-items:center;flex-wrap:nowrap;gap:3px;font-size:9.6px;color:var(--m);white-space:nowrap;letter-spacing:-.15px}
 .curve-note{font-size:12px;color:#eaf2ff;line-height:1.5;margin:8px 0 2px;padding:10px 12px;border-radius:13px;background:#34d05812;border:1px solid #34d05836}
+/* ---- v32: Araç Verimlilik Bilgisi (Hız & Dış Sıcaklık Menzil Karakteri) ---- */
+.eff-sec-ttl{font-size:11px;font-weight:600;color:#b8c7dc;margin:10px 0 6px;display:flex;align-items:center;justify-content:space-between}
+.eff-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.eff-box{background:#ffffff08;border:1px solid #ffffff12;border-radius:12px;padding:8px 6px;text-align:center;min-width:0}
+.eff-box .el{font-size:10px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eff-box .es{font-size:9.5px;color:#ffffff73;margin-top:1px;white-space:nowrap}
+.eff-box .ev{font-size:13.5px;font-weight:700;margin-top:4px;white-space:nowrap}
+.eff-box .er{font-size:10.5px;font-weight:600;color:#eaf2ff;margin-top:2px;white-space:nowrap}
 </style></head><body>
 <div id="app"><div id="w"></div><main id="v"></main></div>
 <nav id="nav" aria-label="Ana menü"></nav>
@@ -1075,37 +1083,22 @@ function view(){let h='';const T=D.trips,C=D.charges;
   // Karbon & Doğa Etkisi
   const savedCo2=Math.max(0,iceLiters*2.31-driveKwh*0.42),treeEq=savedCo2/22;
 
-  // 4) Araç Verimlilik Bilgisi (İlk veri tarihinden itibaren tüm verilerle tek bir tutarlı kaynak + hem ideal hız bandı hem genel sıcaklık ortalamaları)
+  // 4) Araç Verimlilik Bilgisi (İlk veri tarihinden itibaren tüm veriler: 1. Hıza Göre Menzil Karakteri, 2. Dış Sıcaklığa Göre Menzil Karakteri)
   const allConsTrips=T.filter(t=>t.cons);
   const allTs=[...T.map(t=>t.t0),...C.map(c=>c.t0)].filter(Boolean);
   const firstTs=allTs.length?Math.min(...allTs):null;
-  const firstSinceTxt=firstTs?(()=>{const fd=new Date(firstTs),m=TR[fd.getMonth()],yr=fd.getFullYear(),lastCh=String(yr).slice(-1),suf=(lastCh==='6'||lastCh==='9'||lastCh==='0')?"'dan":(lastCh==='3'||lastCh==='4'||lastCh==='5')?"'ten":"'den";return `${m} ${yr}${suf} beri`})():'Başlangıçtan beri';
+  const firstSinceTxt=firstTs?(()=>{const fd=new Date(firstTs),m=TR[fd.getMonth()],yr=fd.getFullYear(),lastCh=String(yr).slice(-1),suf=(lastCh==='6'||lastCh==='9'||lastCh==='0')?"'dan":(lastCh==='3'||lastCh==='4'||lastCh==='5')?"'ten":"'den";return `${m} ${yr}${suf} beri`})():'Tüm veriler';
+  const wAvgRawCons=arr=>{const k=arr.reduce((a,t)=>a+t.km,0);return k>=1?arr.reduce((a,t)=>a+t.cons*t.km,0)/k:null};
+
+  // 1. Hıza Göre Gerçek Menzil Karakteri (<70 km/h Şehir İçi, 70–95 km/h Çevre Yolu, >95 km/h Otoyol)
+  const sCityCons=wAvgRawCons(allConsTrips.filter(t=>{const s=t.spd||CFG.baseSpeed;return s<70}));
+  const sRingCons=wAvgRawCons(allConsTrips.filter(t=>{const s=t.spd||CFG.baseSpeed;return s>=70&&s<=95}));
+  const sHwyCons=wAvgRawCons(allConsTrips.filter(t=>{const s=t.spd||CFG.baseSpeed;return s>95}));
+
+  // 2. Dış Sıcaklığa Göre Gerçek Menzil Karakteri (<10°C, 10–20°C, >20°C)
   const inTempZone=(t,mode)=>{
    if(t.tmp==null)return false;
    return mode==='cold'?t.tmp<10:mode==='mild'?(t.tmp>=10&&t.tmp<=20):t.tmp>20};
-  const wAvgTemp=arr=>{const wt=arr.filter(t=>t.tmp!=null),k=wt.reduce((a,t)=>a+t.km,0);return k>0?wt.reduce((a,t)=>a+t.tmp*t.km,0)/k:null};
-  // Tutarlılık: hem hız bandında hem sıcaklık kutularında gerçek sürüş tüketimi (t.cons) üzerinden km ağırlıklı ortalama kullanılır
-  const wAvgRawCons=arr=>{const k=arr.reduce((a,t)=>a+t.km,0);return k>=1?arr.reduce((a,t)=>a+t.cons*t.km,0)/k:null};
-  const BANDS=[
-   {lbl:'0–30 km/h',min:0,max:30},
-   {lbl:'30–50 km/h',min:30,max:50},
-   {lbl:'50–70 km/h',min:50,max:70},
-   {lbl:'70–90 km/h',min:70,max:90},
-   {lbl:'90–110 km/h',min:90,max:110},
-   {lbl:'110+ km/h',min:110,max:999}
-  ];
-  const bandRows=BANDS.map(b=>{
-   const arr=allConsTrips.filter(t=>{const s=t.spd||CFG.baseSpeed;return s>=b.min&&s<b.max&&t.km>=1});
-   return{...b,cons:wAvgRawCons(arr),tmp:wAvgTemp(arr),cnt:arr.length}}).filter(b=>b.cons!=null);
-  const bestBand=bandRows.length?[...bandRows].sort((a,b)=>a.cons-b.cons)[0]:null;
-  const bestTempInt=bestBand?.tmp!=null?Math.round(bestBand.tmp):(wAvgTemp(allConsTrips)!=null?Math.round(wAvgTemp(allConsTrips)):(D.temp!=null?Math.round(D.temp):null));
-  const bestRange100=bestBand?Math.round(CFG.kwh/bestBand.cons*100):null;
-
-  // Tüm zamanların tek seferlik en verimli sürüş rekoru (kıyas parantezi için)
-  const validAllRecs=allConsTrips.filter(t=>t.km>=3);
-  const allTimeBestTrip=validAllRecs.length?[...validAllRecs].sort((a,b)=>a.cons-b.cons)[0]:(allConsTrips.length?[...allConsTrips].sort((a,b)=>a.cons-b.cons)[0]:null);
-
-  // <10°C, 10–20°C ve >20°C dış sıcaklık kuşaklarındaki TÜM hızlar dahil genel ortalama tüketim ve %100 menzil (üstteki cümleyle birebir aynı veri kümesi: allConsTrips)
   const tColdCons=wAvgRawCons(allConsTrips.filter(t=>inTempZone(t,'cold')));
   const tMildCons=wAvgRawCons(allConsTrips.filter(t=>inTempZone(t,'mild')));
   const tWarmCons=wAvgRawCons(allConsTrips.filter(t=>inTempZone(t,'warm')));
@@ -1211,12 +1204,48 @@ function view(){let h='';const T=D.trips,C=D.charges;
   </div>
 
   <div class="card">
-   <div class="s">Araç Verimlilik Bilgisi</div>
-   <div class="curve-note">${bestBand?`<b>${firstSinceTxt}</b> alınan verilere göre aracın en verimli hız aralığı${bestTempInt!=null?` (ort. <b>${bestTempInt}°C</b> sıcaklıkta)`:''} <b class="g">${bestBand.lbl}</b> olup ortalama <b class="g">${f1(bestBand.cons)} kWh/100 km</b> tüketim ve %100 şarj ile <b class="g">${f0(bestRange100)} km</b> menzile ulaşmaktadır.${allTimeBestTrip?`<div style="margin-top:5px;font-size:10.8px;color:#ffffffa8">💡 Bu değer <b style="color:var(--t)">${bestBand.lbl}</b> hız bandındaki tüm sürüşlerin ortalamasıdır (tek seferlik en verimli sürüş rekoru: <b class="g">${f1(allTimeBestTrip.cons)} kWh/100 · ~${f0(CFG.kwh/allTimeBestTrip.cons*100)} km</b>). Alttaki kutular ise şehir içi ve otoyol dahil tüm hızların dış sıcaklığa göre genel ortalamasıdır:</div>`:''}`:'Araç verimlilik analizi için yeterli sürüş verisi bekleniyor.'}</div>
-   <div class="tmp-grid" style="border-top:0;padding-top:4px;margin-top:8px">
-    <div class="tmp-box"><div class="tl">❄️ &lt;10°C (Tüm hızlar)</div><div class="tv ${cc(tColdCons)}">${tColdCons!=null?f1(tColdCons)+' <small style="font-weight:400;font-size:10px;color:var(--m)">kWh</small>':'–'}</div><div class="tr">${tColdCons!=null?`${f0(CFG.kwh/tColdCons*100)} km menzil`:'Veri yok'}</div></div>
-    <div class="tmp-box"><div class="tl">🌤️ 10–20°C (Tüm hızlar)</div><div class="tv ${cc(tMildCons)}">${tMildCons!=null?f1(tMildCons)+' <small style="font-weight:400;font-size:10px;color:var(--m)">kWh</small>':'–'}</div><div class="tr">${tMildCons!=null?`${f0(CFG.kwh/tMildCons*100)} km menzil`:'Veri yok'}</div></div>
-    <div class="tmp-box"><div class="tl">☀️ &gt;20°C (Tüm hızlar)</div><div class="tv ${cc(tWarmCons)}">${tWarmCons!=null?f1(tWarmCons)+' <small style="font-weight:400;font-size:10px;color:var(--m)">kWh</small>':'–'}</div><div class="tr">${tWarmCons!=null?`${f0(CFG.kwh/tWarmCons*100)} km menzil`:'Veri yok'}</div></div>
+   <div class="row"><div class="s">Araç Verimlilik Bilgisi</div><div class="s" style="font-size:10.5px">${firstSinceTxt} tüm veriler</div></div>
+   <div class="eff-sec-ttl"><span>1. Hıza Göre Menzil Karakteri</span><span class="s" style="font-size:10px;font-weight:400">%100 şarj</span></div>
+   <div class="eff-grid">
+    <div class="eff-box">
+     <div class="el">🏙️ Şehir İçi</div>
+     <div class="es">&lt;70 km/h</div>
+     <div class="ev ${cc(sCityCons)}">${sCityCons!=null?f1(sCityCons)+' <small style="font-weight:400;font-size:9.5px;color:var(--m)">kWh</small>':'–'}</div>
+     <div class="er">${sCityCons!=null?f0(CFG.kwh/sCityCons*100)+' km':'Veri yok'}</div>
+    </div>
+    <div class="eff-box">
+     <div class="el">🛣️ Çevre Yolu</div>
+     <div class="es">70–95 km/h</div>
+     <div class="ev ${cc(sRingCons)}">${sRingCons!=null?f1(sRingCons)+' <small style="font-weight:400;font-size:9.5px;color:var(--m)">kWh</small>':'–'}</div>
+     <div class="er">${sRingCons!=null?f0(CFG.kwh/sRingCons*100)+' km':'Veri yok'}</div>
+    </div>
+    <div class="eff-box">
+     <div class="el">🚀 Otoyol</div>
+     <div class="es">&gt;95 km/h</div>
+     <div class="ev ${cc(sHwyCons)}">${sHwyCons!=null?f1(sHwyCons)+' <small style="font-weight:400;font-size:9.5px;color:var(--m)">kWh</small>':'–'}</div>
+     <div class="er">${sHwyCons!=null?f0(CFG.kwh/sHwyCons*100)+' km':'Veri yok'}</div>
+    </div>
+   </div>
+   <div class="eff-sec-ttl" style="margin-top:12px;padding-top:10px;border-top:1px solid #ffffff12"><span>2. Dış Sıcaklığa Göre Menzil Karakteri</span><span class="s" style="font-size:10px;font-weight:400">%100 şarj</span></div>
+   <div class="eff-grid">
+    <div class="eff-box">
+     <div class="el">❄️ 10°C altı</div>
+     <div class="es">Soğuk hava</div>
+     <div class="ev ${cc(tColdCons)}">${tColdCons!=null?f1(tColdCons)+' <small style="font-weight:400;font-size:9.5px;color:var(--m)">kWh</small>':'–'}</div>
+     <div class="er">${tColdCons!=null?f0(CFG.kwh/tColdCons*100)+' km':'Veri yok'}</div>
+    </div>
+    <div class="eff-box">
+     <div class="el">🌤️ 10–20°C</div>
+     <div class="es">Ilık hava</div>
+     <div class="ev ${cc(tMildCons)}">${tMildCons!=null?f1(tMildCons)+' <small style="font-weight:400;font-size:9.5px;color:var(--m)">kWh</small>':'–'}</div>
+     <div class="er">${tMildCons!=null?f0(CFG.kwh/tMildCons*100)+' km':'Veri yok'}</div>
+    </div>
+    <div class="eff-box">
+     <div class="el">☀️ 20°C üstü</div>
+     <div class="es">Sıcak hava</div>
+     <div class="ev ${cc(tWarmCons)}">${tWarmCons!=null?f1(tWarmCons)+' <small style="font-weight:400;font-size:9.5px;color:var(--m)">kWh</small>':'–'}</div>
+     <div class="er">${tWarmCons!=null?f0(CFG.kwh/tWarmCons*100)+' km':'Veri yok'}</div>
+    </div>
    </div>
   </div>`}
  return h}
