@@ -124,6 +124,50 @@ nav{position:fixed;z-index:50}
 .stage .carw:before{display:block;left:-8%;right:-8%;bottom:-10%;height:30%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.95),rgba(0,0,0,.65) 40%,rgba(0,0,0,.25) 75%,rgba(0,0,0,0) 100%);filter:blur(6px);z-index:0}
 .stage .carw.ph:before{display:none}
 .stage .carw:after{left:-14%;right:-14%;top:78%;bottom:-60px;background:linear-gradient(180deg,rgba(10,10,12,0),rgba(10,10,12,.55) 35%,rgba(10,10,12,.9));-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);z-index:-1}
+/* ---- AC/DC seçici, fiyat rozetleri ve Tesla tarzı istatistik bileşenleri ---- */
+.acdc{display:inline-flex;background:#ffffff12;border:1px solid #ffffff1f;border-radius:99px;padding:2px;gap:2px}
+.acdc button{border:0;background:none;color:var(--m);font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;cursor:pointer;letter-spacing:.4px}
+.acdc button.on-ac{background:#34d05833;color:var(--g);box-shadow:inset 0 0 0 1px #34d05866}
+.acdc button.on-dc{background:#ffa72633;color:var(--o);box-shadow:inset 0 0 0 1px #ffa72666}
+.cost-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:#ffffff10;border:1px solid #ffffff1a;color:#eaf2ff}
+.cost-pill.ac{color:var(--g);background:#34d05818;border-color:#34d05838}
+.cost-pill.dc{color:var(--o);background:#ffa72618;border-color:#ffa72638}
+.route-line{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-weight:600;line-height:1.35}
+.route-arr{color:var(--m);font-weight:400;margin:0 1px}
+.ch-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid #ffffff10;font-size:11px;color:var(--m)}
+.ch-meta b{color:var(--t)}
+.sbar-split{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#ffffff14;margin:10px 0 8px}
+.sbar-split i{display:block;height:100%}
+.stat-kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.stat-kv .box{background:#ffffff08;border:1px solid #ffffff10;border-radius:14px;padding:10px 12px}
+.stat-kv .box .v{font-size:16px;margin-top:3px}
+.sav-card{background:linear-gradient(145deg,#132a1c,#181c22);border:1px solid #34d05838}
+/* ---- v28: Rekor veriler & Hız-Tüketim Eğrisi stilleri ---- */
+.stat-kv .box.wide{grid-column:1 / -1}
+.rec-sub{font-size:10.5px;color:var(--m);margin-top:3px;line-height:1.35;word-break:break-word}
+.rec-loc{font-size:10.5px;color:#ffffffb0;margin-top:2px;line-height:1.35}
+.spd-row{display:flex;align-items:center;gap:8px;font-size:12px;margin:8px 0;padding:5px 7px;border-radius:10px;background:#ffffff05}
+.spd-row.best{background:#34d0581a;border:1px solid #34d05844}
+.spd-row .sl{width:96px;color:var(--m);font-size:11px;flex:none;line-height:1.25}
+.spd-row.best .sl{color:#8ce99a;font-weight:600}
+.spd-row .sl-t{display:block;font-size:10px;color:#ffffff8a;font-weight:400;margin-top:2px}
+.spd-row.best .sl-t{color:#b2f2bb}
+.spd-row .st{flex:1;height:8px;background:#ffffff12;border-radius:8px;overflow:hidden}
+.spd-row .st i{display:block;height:100%;border-radius:8px}
+.spd-row .sv{width:100px;text-align:right;flex:none;font-weight:600;font-size:12px}
+.tmp-pills{display:flex;gap:5px;margin:8px 0 10px;flex-wrap:wrap}
+.tmp-pill{border:1px solid #ffffff1a;background:#ffffff0a;color:var(--m);font-size:11px;padding:5px 9px;border-radius:99px;cursor:pointer;flex:1;white-space:nowrap;text-align:center}
+.tmp-pill.on{background:#eaf2ff;color:#06101c;border-color:#eaf2ff;font-weight:600}
+.tmp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;padding-top:9px;border-top:1px solid #ffffff12}
+.tmp-box{background:#ffffff07;border:1px solid #ffffff10;border-radius:11px;padding:7px 8px;text-align:center}
+.tmp-box .tl{font-size:10px;color:var(--m);white-space:nowrap}
+.tmp-box .tv{font-size:13px;font-weight:700;margin-top:3px}
+.tmp-box .tr{font-size:10px;color:#ffffff8a;margin-top:1px}
+.phist-btn{display:inline-flex;align-items:center;gap:5px;margin-top:8px;background:#ffffff0d;border:1px solid #ffffff1a;color:#eaf2ff;font-size:11px;padding:5px 10px;border-radius:99px;cursor:pointer}
+.phist-box{margin-top:8px;padding:10px 12px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff14}
+.phist-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.phist-row .pm{width:92px;font-size:11.5px;font-weight:600;color:var(--t);flex:none}
+.phist-row .inp{margin-top:0;padding:8px 10px;font-size:13.5px}
 </style></head><body>
 <div id="app"><div id="w"></div><main id="v"></main></div>
 <nav id="nav" aria-label="Ana menü"></nav>
@@ -230,18 +274,19 @@ function addTail(c,rows,isD,isC){
 
 function analyze(rows){
  const isD=r=>/drive|sür|surus/.test(r.mod)||r.speed>0||/^d$/i.test(r.gear),isC=r=>/charg|şarj|sarj|plug/.test(r.mod);
- const raw=[],GAP=CFG.tripGap*6e4,HARD=CFG.tripMax*6e4,NEAR=CFG.sameSpot/1000;let cur=null,pre=null,preRow=null,geo=null;
+ const raw=[],GAP=CFG.tripGap*6e4,HARD=CFG.tripMax*6e4,NEAR=CFG.sameSpot/1000;let cur=null,pre=null,preRow=null,preGeo=null,geo=null;
  const parked=(a,b)=>{const g=b.t-a.t;if(g<GAP)return false;if(g>=HARD||!hasCoords(a)||!hasCoords(b))return true;return hv(a.lat,a.lon,b.lat,b.lon)<NEAR};
  for(const r of rows){
   geo=geoUpd(geo,r);r.gn=geo?geo.name:'';
-  if(isC(r)){if(cur){raw.push(cur);cur=null}if(r.soc!=null)pre=r.soc;if(r.alt!=null&&hasCoords(r))preRow=r;continue}
+  if(isC(r)){if(cur){raw.push(cur);cur=null}if(r.soc!=null)pre=r.soc;if(r.alt!=null&&hasCoords(r))preRow=r;if(geo&&(hasCoords(geo)||geo.name))preGeo={lat:geo.lat,lon:geo.lon,name:geo.name};continue}
   if(isD(r)){
    const jumped=r.soc!=null&&((pre!=null&&r.soc-pre>=CFG.jump)||(cur&&cur.lastSoc!=null&&r.soc-cur.lastSoc>=CFG.jump));
    if(cur&&(parked(cur.lastRow,r)||jumped)){raw.push(cur);cur=null}
-   if(!cur)cur={rows:[],pre,preRow,lastSoc:null};
+   if(!cur)cur={rows:[],pre,preRow,preGeo:preGeo?{...preGeo}:(geo?{lat:geo.lat,lon:geo.lon,name:geo.name}:null),lastSoc:null};
    cur.rows.push(r);cur.last=r.t;cur.lastRow=r;if(r.soc!=null)cur.lastSoc=r.soc}
   if(r.soc!=null)pre=r.soc;
-  if(r.alt!=null&&hasCoords(r))preRow=r}
+  if(r.alt!=null&&hasCoords(r))preRow=r;
+  if(geo&&(hasCoords(geo)||geo.name))preGeo={lat:geo.lat,lon:geo.lon,name:geo.name}}
  if(cur)raw.push(cur);
  raw.forEach(c=>addTail(c,rows,isD,isC));
  const trips=raw.map(c=>{const a=c.rows,sv=a.filter(x=>x.soc!=null),gp=a.filter(hasCoords),alts=a.map(x=>x.alt).filter(v=>v!=null),tops=a.map(x=>x.top).filter(v=>v>0),gun=a.map(x=>x.gun).filter(v=>v!=null);
@@ -255,7 +300,32 @@ function analyze(rows){
   const pr=c.preRow,alt0=(pr&&gp.length&&hv(pr.lat,pr.lon,gp[0].lat,gp[0].lon)<.2)?pr.alt:med(alts.slice(0,3)),alt1=med(alts.slice(-3));
   const ek=(alt0!=null&&alt1!=null)?elevKwh(alt0,alt1):0,consFlat=cons!=null&&km>=CFG.minTripKm?Math.max(CFG.minCons,Math.min(CFG.maxCons,cons-ek/km*100)):cons;
   const dr=a.filter(isD),dh=dr.length>1?(dr.at(-1).t-dr[0].t)/36e5:0,spd=dh>.03?km/dh:CFG.baseSpeed;
-  return{t0:a[0].t,t1:c.end,km,spd,s0,s1,kwh,tmp:tv.length?tv.reduce((p,q)=>p+q,0)/tv.length:null,cons,consFlat,alt0,alt1,dAlt:(alt0!=null&&alt1!=null)?alt1-alt0:0,lat:gp.at(-1)?.lat,lon:gp.at(-1)?.lon,name:a.findLast(row=>row.name)?.name||a.findLast(row=>row.gn)?.gn}}).filter(t=>t.km>.2);
+  const g0=gp[0]||c.preGeo,n0=(c.preGeo&&(!gp[0]||!hasCoords(c.preGeo)||hv(c.preGeo.lat,c.preGeo.lon,gp[0].lat,gp[0].lon)<.5)?c.preGeo.name:'')||a.find(row=>row.name)?.name||a.find(row=>row.gn)?.gn||'';
+  // Zirve rakım (konumlu), kümülatif tırmanış/iniş, hız dağılımı, maksimum hız ve rölanti süresi
+  let peakAlt=null,peakRow=null,maxSpd=0,idleMs=0,climbSum=0,descSum=0;
+  const sBins=[0,0,0,0]; // km ağırlıklı: <50, 50-90, 90-115, >115
+  let runAlt=alt0;
+  for(let i=0;i<a.length;i++){
+   const r=a[i];
+   if(r.alt!=null&&(peakAlt==null||r.alt>peakAlt)){peakAlt=r.alt;peakRow=r}
+   if(r.speed!=null&&r.speed>maxSpd&&r.speed<230)maxSpd=r.speed;
+   if(r.alt!=null){
+    if(runAlt==null)runAlt=r.alt;
+    else{const da=r.alt-runAlt;if(Math.abs(da)>=4&&Math.abs(da)<250){if(da>0)climbSum+=da;else descSum+=-da;runAlt=r.alt}}}
+   if(i>0){
+    const dt=r.t-a[i-1].t;
+    if(dt>0&&dt<=5*6e4){
+     const sp0=a[i-1].speed??0,sp1=r.speed??0,avS=(sp0+sp1)/2;
+     const inDriveWindow=r.t<=c.last;
+     if(inDriveWindow&&sp0<=1&&sp1<=1)idleMs+=dt;
+     else if(avS>1){
+      const segKm=avS*(dt/36e5);
+      if(avS<50)sBins[0]+=segKm;else if(avS<90)sBins[1]+=segKm;else if(avS<=115)sBins[2]+=segKm;else sBins[3]+=segKm}}}}
+  if(climbSum===0&&descSum===0&&alt0!=null&&alt1!=null){if(alt1>alt0)climbSum=alt1-alt0;else descSum=alt0-alt1}
+  const totBin=sBins[0]+sBins[1]+sBins[2]+sBins[3];
+  if(totBin<.05&&km>0){if(spd<50)sBins[0]=km;else if(spd<90)sBins[1]=km;else if(spd<=115)sBins[2]=km;else sBins[3]=km}
+  if(!maxSpd&&spd)maxSpd=Math.round(spd*1.25);
+  return{t0:a[0].t,t1:c.end,tDriveEnd:c.last,km,spd,maxSpd,idleMin:idleMs/6e4,sBins,climbSum,descSum,peakAlt:peakAlt??alt1??alt0,peakLat:peakRow?.lat??gp.at(-1)?.lat,peakLon:peakRow?.lon??gp.at(-1)?.lon,peakName:peakRow?.name||peakRow?.gn||a.findLast(row=>row.name)?.name||a.findLast(row=>row.gn)?.gn,s0,s1,kwh,tmp:tv.length?tv.reduce((p,q)=>p+q,0)/tv.length:null,cons,consFlat,alt0,alt1,dAlt:(alt0!=null&&alt1!=null)?alt1-alt0:0,lat0:g0?.lat,lon0:g0?.lon,name0:n0,lat:gp.at(-1)?.lat,lon:gp.at(-1)?.lon,name:a.findLast(row=>row.name)?.name||a.findLast(row=>row.gn)?.gn}}).filter(t=>t.km>.2);
  // ŞARJ: tablodaki SOC değerlerinden çıkarılır
  const MINC=CFG.minCharge,DIP=.3,PLAT=15*6e4,ch=[];let p=null,op=null,g2=null;
  const fin=()=>{if(op&&op.s1-op.s0>=MINC)ch.push(op);op=null};
@@ -413,14 +483,20 @@ function calReset(){try{localStorage.removeItem(CALK);localStorage.removeItem(SO
  else{const v=$('#v');if(v&&typeof view==='function')v.innerHTML=view()}}
 
 /* ---- Örnek veri (tabloda henüz araç verisi yoksa) ---- */
-function demo(){const T=[],C=[],now=Date.now(),L=['Kartal, Martı Sokağı','Kartal, Akyürek Sokağı','Ümraniye, Divit Sokağı','Kartal, Ankara Caddesi','Kartal, Füsun Sokağı'];let s=72,x=7;const R=()=>(x=x*16807%2147483647)/2147483647;
- for(let d=14;d>=0;d--)for(let i=0,n=1+Math.floor(R()*3);i<n;i++){const t0=sod(now)-d*864e5+(8+i*4+R()*2)*36e5;if(t0>now-36e5)continue;const km=2+R()*(R()>.7?30:6),c=14+R()*14,kwh=km*c/100,ds=kwh/CFG.kwh*100;
-  if(s<40){C.push({t0:t0-72e5,t1:t0-36e5,s0:Math.round(s),s1:Math.round(s+42),kwh:42*CFG.kwh/100,name:'Pendik, Küçük Koruma Sanayi Sitesi'});s+=42}
-  T.push({t0,t1:t0+km*2.2*6e4,km,spd:45,s0:Math.round(s),s1:Math.round(s-ds),kwh,cons:c,consFlat:c,name:L[Math.floor(R()*5)]});s-=ds}
- return{trips:T,charges:C,soc:Math.round(s),temp:12,alt:15,last:now-18e5,geo:{area:'Kartal, Martı Sokağı'},st:'P',demo:1}}
+function demo(){const T=[],C=[],now=Date.now(),L=['Kartal, Martı Sokağı','Kartal, Akyürek Sokağı','Ümraniye, Divit Sokağı','Kadıköy, Bağdat Caddesi','Gebze, Kocaeli'];const ALTS=[28,45,142,18,195];let s=72,x=7;const R=()=>(x=x*16807%2147483647)/2147483647;
+ for(let d=65;d>=0;d-=1+Math.floor(R()*2))for(let i=0,n=1+Math.floor(R()*3);i<n;i++){const hr=i==2?21.5:(8+i*5+R()*2),t0=sod(now)-d*864e5+hr*36e5;if(t0>now-36e5)continue;
+  const tmp=Math.round((5+Math.min(18,d*.24)+(hr>=11&&hr<=17?4.5:-1.5)+(R()-.5)*6)*10)/10;
+  const tPen=tmp<10?(10-tmp)*.28:(tmp>20?-.4:0);
+  const long=R()>.68,km=2+R()*(long?42:9),spd=long?(65+R()*52):(22+R()*42),c=Math.max(11.8,(spd<30?17.4:spd<50?15.2:spd<70?14.3:spd<90?16.1:spd<110?18.9:22.4)+tPen+(R()-.5)*2.6),kwh=km*c/100,ds=kwh/CFG.kwh*100;
+  if(s<40){const fast=C.length%2==1,add=36+Math.floor(R()*18),dur=fast?(20+R()*12)*6e4:(130+R()*50)*6e4;C.push({t0:t0-dur-18e5,t1:t0-18e5,s0:Math.round(s),s1:Math.min(100,Math.round(s+add)),kwh:add*CFG.kwh/100,name:fast?'Trugo Hızlı Şarj, Pendik':'Pendik, Küçük Koruma Sanayi Sitesi'});s=Math.min(100,s+add)}
+  const i0=T.length?L.indexOf(T.at(-1).name):0,i1=(i0+1+Math.floor(R()*4))%5,prevLoc=L[i0],nextLoc=L[i1],a0=ALTS[i0],a1=ALTS[i1],pk=Math.max(a0,a1)+Math.round(R()*35);
+  const sb=[0,0,0,0];if(spd<50){sb[0]=km*.75;sb[1]=km*.25}else if(spd<90){sb[0]=km*.2;sb[1]=km*.65;sb[2]=km*.15}else{sb[1]=km*.2;sb[2]=km*.55;sb[3]=km*.25}
+  const durMin=km/spd*60+1.5+R()*4,idleMin=1.2+R()*(spd<45?4.5:1.8);
+  T.push({t0,t1:t0+durMin*6e4,tDriveEnd:t0+durMin*6e4,km,spd,tmp,maxSpd:Math.round(spd*(1.28+R()*.22)),idleMin,sBins:sb,climbSum:Math.max(0,a1-a0)+12+Math.round(R()*25),descSum:Math.max(0,a0-a1)+10+Math.round(R()*25),peakAlt:pk,peakName:pk-a1>pk-a0?prevLoc:nextLoc,alt0:a0,alt1:a1,dAlt:a1-a0,s0:Math.round(s),s1:Math.max(5,Math.round(s-ds)),kwh,cons:c,consFlat:c,name0:prevLoc,name:nextLoc});s=Math.max(5,s-ds)}
+ return{trips:T,charges:C,soc:Math.round(s),temp:12,alt:28,last:now-18e5,geo:{area:'Kartal, Martı Sokağı'},st:'P',demo:1}}
 
 /* Konum etiketi: tablodaki 'konum' adı varsa o; yoksa koordinattan "Mahalle, İlçe" (OpenStreetMap Nominatim, ücretsiz) */
-let GC={};try{GC=JSON.parse(localStorage.getItem('mp_gc')||'{}')}catch(e){}
+let GC={},GCM={};try{GC=JSON.parse(localStorage.getItem('mp_gc')||'{}');GCM=JSON.parse(localStorage.getItem('mp_gcm')||'{}')}catch(e){}
 const GQ=[],GF={};let GB=0;
 function pl(l){const n=l?.area||l?.name;if(n)return escH(n);
  if(!hasCoords(l))return 'Konum yok';
@@ -429,24 +505,30 @@ function pl(l){const n=l?.area||l?.name;if(n)return escH(n);
  if(!GF[k]&&!GQ.includes(k)){GQ.push(k);gpump()}
  return `<span data-g="${k}">${GF[k]?l.lat.toFixed(3)+', '+l.lon.toFixed(3):'Adres aranıyor…'}</span>`}
 const GN={};
+const saveGCM=(k,dist,prov)=>{if(!dist&&!prov)return;GCM[k]={d:dist||'',p:prov||''};try{localStorage.setItem('mp_gcm',JSON.stringify(GCM))}catch(e){}};
 const GP=[
- async(la,lo)=>{ // 1) Nominatim
+ async(la,lo,k)=>{ // 1) Nominatim
   const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&addressdetails=1&accept-language=tr&lat=${la}&lon=${lo}`);
   if(!r.ok)throw 0;
   const a=(await r.json()).address||{},
-   mh=(a.neighbourhood||a.quarter||a.suburb||a.village||a.hamlet||'').replace(/\s+(Mahallesi|Mah\.?|Mh\.?)$/i,'').trim(),pv=a.province||a.state||'',
-   cd=[a.city_district,a.county,a.town,a.municipality,a.city].filter(x=>x&&x!==mh);
-  return [mh,cd.find(x=>x!==pv)||cd[0]||''].filter(Boolean).join(', ')},
- async(la,lo)=>{ // 2) Photon
+   mh=(a.neighbourhood||a.quarter||a.suburb||a.village||a.hamlet||'').replace(/\s+(Mahallesi|Mah\.?|Mh\.?)$/i,'').trim(),pv=(a.province||a.state||a.city||'').trim(),
+   cd=[a.town,a.city_district,a.county,a.municipality,a.city].filter(x=>x&&x!==mh),
+   dist=(cd.find(x=>x!==pv)||cd[0]||'').trim();
+  if(k)saveGCM(k,dist,pv);
+  return [mh,dist].filter(Boolean).join(', ')},
+ async(la,lo,k)=>{ // 2) Photon
   const r=await fetch(`https://photon.komoot.io/reverse?lat=${la}&lon=${lo}`);
   if(!r.ok)throw 0;
   const p=(await r.json()).features?.[0]?.properties||{},
-   mh=(p.district||p.locality||'').replace(/\s+(Mahallesi|Mah\.?|Mh\.?)$/i,'').trim();
-  return [mh,p.county||p.city||''].filter(Boolean).join(', ')},
- async(la,lo)=>{ // 3) BigDataCloud
+   mh=(p.district||p.locality||'').replace(/\s+(Mahallesi|Mah\.?|Mh\.?)$/i,'').trim(),
+   dist=(p.county||p.city||'').trim(),pv=(p.state||p.city||'').trim();
+  if(k)saveGCM(k,dist,pv);
+  return [mh,dist].filter(Boolean).join(', ')},
+ async(la,lo,k)=>{ // 3) BigDataCloud
   const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=tr`);
   if(!r.ok)throw 0;
-  const d=await r.json();
+  const d=await r.json(),dist=(d.locality||'').trim(),pv=(d.principalSubdivision||d.city||'').trim();
+  if(k)saveGCM(k,dist,pv);
   return [d.locality,d.city].filter((x,i,a)=>x&&a.indexOf(x)==i).join(', ')}
 ];
 async function resolveAddr(l){
@@ -454,33 +536,410 @@ async function resolveAddr(l){
  if(!hasCoords(l))return '';
  const k=l.lat.toFixed(3)+','+l.lon.toFixed(3);
  if(GC[k])return GC[k];
- for(const f of GP){try{const a=await f(l.lat,l.lon);if(a){GC[k]=a;try{localStorage.setItem('mp_gc',JSON.stringify(GC))}catch(e){}return a}}catch(e){}}
+ for(const f of GP){try{const a=await f(l.lat,l.lon,k);if(a){GC[k]=a;try{localStorage.setItem('mp_gc',JSON.stringify(GC))}catch(e){}return a}}catch(e){}}
  return ''}
 async function gpump(){
  if(GB||!GQ.length)return;GB=1;
  const k=GQ.shift(),[la,lo]=k.split(',');let n='';
- for(const f of GP){try{n=await f(la,lo);if(n)break}catch(e){}}
+ for(const f of GP){try{n=await f(la,lo,k);if(n)break}catch(e){}}
  if(n){GC[k]=n;try{localStorage.setItem('mp_gc',JSON.stringify(GC))}catch(e){}
-  document.querySelectorAll(`[data-g="${k}"]`).forEach(e=>e.textContent=n)}
+  document.querySelectorAll(`[data-g="${k}"]`).forEach(e=>e.textContent=n);
+  if(tab==='stat'&&document.querySelector(`[data-rg*="${k}"]`))draw()}
  else{GN[k]=(GN[k]||0)+1;
   if(GN[k]<3)setTimeout(()=>{if(!GQ.includes(k))GQ.push(k);gpump()},15000);
   else{GF[k]=1;document.querySelectorAll(`[data-g="${k}"]`).forEach(e=>e.textContent=k.replace(',',', '))}}
  setTimeout(()=>{GB=0;gpump()},1200)}
 
+
+/* ---- Şarj Tipi (AC / DC), Dönem Bazlı Kilitli Birim Fiyatlar & Benzin Ortalaması ---- */
+const CTYPEK='mp_ctype',PRICEK='mp_price',PHISTK='mp_price_hist',FUELK='mp_fuel',WXK='mp_wx';
+const DEF_PRICE={ac:9.81,dc:12.99,src:'auto',ts:0};
+const DEF_FUEL={benzin:77.50,ts:0};
+let CTYPES={},PHIST={},PHOPEN=false;
+try{CTYPES=JSON.parse(localStorage.getItem(CTYPEK)||'{}')||{}}catch(e){CTYPES={}}
+try{PHIST=JSON.parse(localStorage.getItem(PHISTK)||'{}')||{}}catch(e){PHIST={}}
+
+const ymKey=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const curYM=()=>ymKey(Date.now());
+const offYM=k=>{const d=new Date();const m=new Date(d.getFullYear(),d.getMonth()-k,1);return m.getFullYear()+'-'+pad(m.getMonth()+1)};
+const ymTitle=ym=>{const [y,m]=String(ym||'').split('-');const mi=Number(m)-1;return(TR[mi]||ym)+' '+y};
+
+function getPrices(){
+ try{const p=JSON.parse(localStorage.getItem(PRICEK)||'null');
+  if(p&&Number.isFinite(num(p.ac))&&Number.isFinite(num(p.dc)))return{ac:num(p.ac),dc:num(p.dc),src:p.src||'manual',ts:p.ts||0}}catch(e){}
+ return{...DEF_PRICE}}
+function savePricesObj(o){try{localStorage.setItem(PRICEK,JSON.stringify(o))}catch(e){}}
+function savePHist(){try{localStorage.setItem(PHISTK,JSON.stringify(PHIST))}catch(e){}}
+
+// Mevcut ay (Bu Ay) dışındaki geçmiş ayların birim fiyatlarını kilitler; yeni fiyat güncellemeleri sadece Bu Ay'a işler
+function ensurePriceHist(){
+ const cym=curYM(),m1=offYM(1),m2=offYM(2),cur=getPrices();
+ let chg=false;
+ const valid=o=>o&&Number.isFinite(num(o.ac))&&num(o.ac)>0&&Number.isFinite(num(o.dc))&&num(o.dc)>0;
+ const keys=Object.keys(PHIST).filter(k=>valid(PHIST[k])).sort();
+ if(!keys.length){
+  // İlk kurulum / v28'den geçiş: değişiklik yapılmadan önceki mevcut tarifeyi geçmiş aylara sabitle
+  const snap={ac:cur.ac,dc:cur.dc,src:cur.src||'auto',ts:cur.ts||Date.now()};
+  PHIST[m2]={...snap};PHIST[m1]={...snap};PHIST[cym]={...snap};
+  savePHist();return}
+ // Yeni bir takvim ayına geçildiyse: önceki aylar kilitli kalır, yeni ay son ayın tarifesini devralır
+ if(!valid(PHIST[cym])){
+  const prevKeys=keys.filter(k=>k<cym);
+  const base=prevKeys.length?PHIST[prevKeys.at(-1)]:cur;
+  PHIST[cym]={ac:num(base.ac),dc:num(base.dc),src:base.src||'auto',ts:Date.now()};
+  savePricesObj(PHIST[cym]);chg=true}
+ // m1 ve m2 için kayıt yoksa en eski geçmiş aydan sabitle (Bu Ay'daki yeni güncellemeden etkilenmesin)
+ const histKeys=Object.keys(PHIST).filter(k=>k<cym&&valid(PHIST[k])).sort();
+ const fallbackHist=histKeys.length?PHIST[histKeys[0]]:PHIST[cym];
+ for(const pm of [m1,m2]){
+  if(!valid(PHIST[pm])){PHIST[pm]={ac:num(fallbackHist.ac),dc:num(fallbackHist.dc),src:'locked',ts:Date.now()};chg=true}}
+ if(chg)savePHist()}
+ensurePriceHist();
+
+// Tablodan geçmiş aylara ait şarj/sürüş geldiğinde, Bu Ay'dan önceki ayları geçmiş tarifeyle mühürle
+function freezeDataMonths(data){
+ if(!data)return;
+ ensurePriceHist();
+ const cym=curYM();
+ const valid=o=>o&&Number.isFinite(num(o.ac))&&num(o.ac)>0&&Number.isFinite(num(o.dc))&&num(o.dc)>0;
+ const histKeys=Object.keys(PHIST).filter(k=>k<cym&&valid(PHIST[k])).sort();
+ const oldest=histKeys.length?PHIST[histKeys[0]]:getPrices();
+ let chg=false;
+ const touch=ts=>{
+  if(!ts)return;
+  const ym=ymKey(ts);
+  if(ym<cym&&!valid(PHIST[ym])){
+   const near=Object.keys(PHIST).filter(k=>k<cym&&k>=ym&&valid(PHIST[k])).sort()[0];
+   const src=near?PHIST[near]:oldest;
+   PHIST[ym]={ac:num(src.ac),dc:num(src.dc),src:'locked',ts:Date.now()};chg=true}};
+ (data.charges||[]).forEach(c=>touch(c.t0));
+ (data.trips||[]).forEach(t=>touch(t.t0));
+ if(chg)savePHist()}
+
+function getPricesForYM(ym){
+ ensurePriceHist();
+ const e=PHIST[ym];
+ if(e&&Number.isFinite(num(e.ac))&&Number.isFinite(num(e.dc)))return{ac:num(e.ac),dc:num(e.dc),src:e.src||'locked'};
+ const cym=curYM();
+ if(ym>=cym)return getPrices();
+ const keys=Object.keys(PHIST).filter(k=>k<cym&&PHIST[k]&&Number.isFinite(num(PHIST[k].ac))).sort();
+ if(keys.length){
+  const le=keys.filter(k=>k<=ym).at(-1)||keys[0];
+  return{ac:num(PHIST[le].ac),dc:num(PHIST[le].dc),src:'locked'}}
+ return getPrices()}
+
+function getPricesForTs(ts){return getPricesForYM(ts?ymKey(ts):curYM())}
+
+function getFuel(){
+ try{const f=JSON.parse(localStorage.getItem(FUELK)||'null');
+  if(f&&Number.isFinite(num(f.benzin))&&num(f.benzin)>20)return{benzin:num(f.benzin),ts:f.ts||0}}catch(e){}
+ return{...DEF_FUEL}}
+function saveFuelObj(o){try{localStorage.setItem(FUELK,JSON.stringify(o))}catch(e){}}
+function f2(n){return n==null||!Number.isFinite(n)?'–':n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fTL(n){return n==null||!Number.isFinite(n)?'–':Math.round(n).toLocaleString('tr-TR')+' TL'}
+
+// Şarj gücü (kWh / saat) > 22 ise DC, değilse AC; kullanıcı elle değiştirdiyse o geçerli
+function autoChargeType(c){
+ const hrs=(c.t1-c.t0)/36e5;
+ const kw=(hrs>0.02&&c.kwh>0)?(c.kwh/hrs):0;
+ return kw>22?'DC':'AC'}
+function getChargeType(c){
+ const ov=CTYPES[String(c.t0)];
+ return(ov==='AC'||ov==='DC')?ov:autoChargeType(c)}
+function setChargeType(t0,tp){
+ CTYPES[String(t0)]=tp;
+ try{localStorage.setItem(CTYPEK,JSON.stringify(CTYPES))}catch(e){}
+ draw()}
+function chargeKw(c){
+ const hrs=(c.t1-c.t0)/36e5;
+ return(hrs>0.02&&c.kwh>0)?(c.kwh/hrs):null}
+function chargeUnitPrice(c){
+ const tp=getChargeType(c),pr=getPricesForTs(c.t0);
+ return tp==='DC'?pr.dc:pr.ac}
+function chargeCostVal(c){return c.kwh*chargeUnitPrice(c)}
+
+// Her şarj kaydı için: iki şarj arası yapılan km ve %100 menzil karşılığı
+function chargeSpanInfo(c,D){
+ const C=D.charges||[],T=D.trips||[],tp=D.tops||[];
+ const idx=C.findIndex(x=>x.t0===c.t0);
+ const nextC=idx>=0&&idx<C.length-1?C[idx+1]:null;
+ const tStart=c.t1-6e4;
+ const between=T.filter(t=>t.t0>=tStart&&(nextC?t.t0<=nextC.t0:true));
+ const tripKm=between.reduce((a,t)=>a+t.km,0);
+ let odoKm=0;
+ if(tp.length){
+  const bf=tp.filter(x=>x[0]<=c.t1).at(-1);
+  const af=tp.filter(x=>x[0]>c.t1&&(nextC?x[0]<=nextC.t0:true)).map(x=>x[1]);
+  if(bf&&af.length)odoKm=Math.max(0,Math.max(...af)-bf[1])}
+ const km=Math.max(tripKm,odoKm);
+ const sStart=c.s1!=null?Math.round(c.s1):null;
+ const sEnd=nextC?(nextC.s0!=null?Math.round(nextC.s0):null):(D.soc!=null?Math.round(D.soc):null);
+ let usedPct=(sStart!=null&&sEnd!=null&&sStart>sEnd)?(c.s1-(nextC?nextC.s0:D.soc)):null;
+ if((usedPct==null||usedPct<1)&&between.length){
+  const sumKwh=between.reduce((a,t)=>a+(t.kwh>0?t.kwh:((t.cons&&t.km)?t.cons*t.km/100:0)),0);
+  if(sumKwh>0)usedPct=sumKwh/CFG.kwh*100}
+ const range100=(km>=2&&usedPct!=null&&usedPct>=2)?Math.round(km/usedPct*100):null;
+ return{km,usedPct,range100,isOpen:!nextC}}
+
+// Sürüşten önceki son bilinen şarjı bulup o şarjın gerçekleştiği ayın kilitli birim fiyatıyla maliyeti döndürür
+function tripCostInfo(t,D){
+ const C=D.charges||[];
+ let prevC=null;
+ for(const c of C){if(c.t0<=t.t0)prevC=c;else break}
+ if(!prevC)return null;
+ const tp=getChargeType(prevC),pr=getPricesForTs(prevC.t0),unit=tp==='DC'?pr.dc:pr.ac;
+ let kwh=t.kwh;
+ if((kwh==null||kwh<=0)&&t.s0!=null&&t.s1!=null&&t.s0>t.s1)kwh=(t.s0-t.s1)*CFG.kwh/100;
+ if((kwh==null||kwh<=0)&&t.cons&&t.km)kwh=t.cons*t.km/100;
+ if(kwh==null||kwh<=0||!Number.isFinite(unit))return null;
+ return{cost:kwh*unit,kwh,type:tp,unit}}
+
+function priceNoteHTML(){
+ const p=getPricesForYM(curYM()),fl=getFuel(),curM=TR[new Date().getMonth()];
+ const pTxt=p.src==='manual'
+  ?`<span class="g">✓ Bu Ay (${curM}) fiyatı aktif:</span> AC <b>${f2(p.ac)} TL/kWh</b> · DC <b>${f2(p.dc)} TL/kWh</b>.`
+  :`Otomatik Bu Ay (${curM}) ortalaması aktif: AC <b>${f2(p.ac)} TL/kWh</b> · DC <b>${f2(p.dc)} TL/kWh</b>.`;
+ return `${pTxt}<div style="margin-top:3px;color:#8ce99a">🔒 Fiyat güncellemeleri yalnızca <b>Bu Ay</b> sekmesine uygulanır; önceki ayların fiyatları korunur.</div><div style="margin-top:4px;color:#ffffffb3">Benzinin ortalama fiyatı <b>${f2(fl.benzin)} TL/litre</b>'dir.</div>`}
+
+// Yalnızca Bu Ay (curYM) fiyatını günceller; geçmiş aylara dokunmaz
+function setCurMonthPrices(ac,dc,src){
+ ensurePriceHist();
+ const cym=curYM(),obj={ac,dc,src,ts:Date.now()};
+ PHIST[cym]={...obj};
+ savePHist();
+ savePricesObj(obj)}
+
+function onPriceInput(){
+ const ac=num($('#in-pac')?.value),dc=num($('#in-pdc')?.value),m=$('#pricem');
+ if(ac!=null&&ac>0&&dc!=null&&dc>0){
+  setCurMonthPrices(ac,dc,'manual');
+  if(m)m.innerHTML=priceNoteHTML()}}
+
+function onPastPriceInput(ym){
+ const ac=num(document.getElementById('ph-ac-'+ym)?.value),dc=num(document.getElementById('ph-dc-'+ym)?.value);
+ if(ac!=null&&ac>0&&dc!=null&&dc>0){
+  PHIST[ym]={ac,dc,src:'locked',ts:Date.now()};
+  savePHist();
+  const s=document.getElementById('ph-msg');
+  if(s)s.innerHTML=`<span class="g">✓ ${escH(ymTitle(ym))} tarifesi kaydedildi (${f2(ac)} / ${f2(dc)} TL).</span>`}}
+
+function togglePastPrices(){
+ PHOPEN=!PHOPEN;
+ const b=document.getElementById('phist-wrap');
+ if(b)b.style.display=PHOPEN?'':'none'}
+
+// Otomatik butonuna basıldığında yalnızca Bu Ay için AC/DC şarj ortalamalarını ve ortalama benzin fiyatını çeker
+async function fetchAutoPrices(){
+ const m=$('#pricem');
+ if(m)m.innerHTML='<span class="b">Bu Ay için güncel AC / DC şarj ve ortalama benzin fiyatları çekiliyor…</span>';
+ let ac=DEF_PRICE.ac,dc=DEF_PRICE.dc,bz=getFuel().benzin||DEF_FUEL.benzin;
+ const parseAvg=txt=>{
+  const mAc=txt.match(/AC\s*şarj\s*ortalama\s*(\d{1,2}[.,]\d{2})\s*TL/i)||txt.match(/ortalama\s*(\d{1,2}[.,]\d{2})\s*₺\),\s*DC/i)||txt.match(/AC[^0-9]{1,28}(\d{1,2}[.,]\d{2})\s*(?:TL|₺)/i);
+  const mDc=txt.match(/DC\s*hızlı\s*şarj\s*ortalama\s*(\d{1,2}[.,]\d{2})\s*TL/i)||txt.match(/DC\s*hızlı\s*şarj[^)]{1,40}ortalama\s*(\d{1,2}[.,]\d{2})\s*₺/i)||txt.match(/DC[^0-9]{1,28}(\d{1,2}[.,]\d{2})\s*(?:TL|₺)/i);
+  const a=mAc?num(mAc[1]):null,d=mDc?num(mDc[1]):null;
+  return(a&&a>=5&&a<=35&&d&&d>=7&&d<=50)?{ac:a,dc:d}:null};
+ const parseFuel=txt=>{
+  const m1=txt.match(/ortalama\s+benzin\s+fiyat[ıi]\s+(\d{2}[.,]\d{2})\s*lira/i);
+  if(m1){const v=num(m1[1]);if(v>=45&&v<=180)return v}
+  const m2=txt.match(/Petrol Ofisi[\s\S]{1,120}?₺\s*(\d{2}[.,]\d{2})/i)||txt.match(/Opet[\s\S]{1,120}?₺\s*(\d{2}[.,]\d{2})/i);
+  if(m2){const v=num(m2[1]);if(v>=45&&v<=180)return v}
+  return null};
+ const chTargets=['https://arabamsarj.com.tr/fiyatlar','https://sarjfiyat.com.tr/','https://sarjfiyatlari.com.tr/guncel-sarj-fiyatlari'];
+ const chUrls=[...chTargets,...chTargets.map(u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u))];
+ const flTargets=['https://www.doviz.com/akaryakit-fiyatlari/istanbul-avrupa','https://www.doviz.com/akaryakit-fiyatlari/istanbul-anadolu'];
+ const flUrls=[...flTargets.map(u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u)),...flTargets.map(u=>'https://corsproxy.io/?'+encodeURIComponent(u))];
+ await Promise.all([
+  (async()=>{for(const u of chUrls){try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),4200);const r=await fetch(u,{signal:c.signal});clearTimeout(tm);if(r.ok){const p=parseAvg(await r.text());if(p){ac=p.ac;dc=p.dc;break}}}catch(e){}}})(),
+  (async()=>{for(const u of flUrls){try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),4500);const r=await fetch(u,{signal:c.signal});clearTimeout(tm);if(r.ok){const v=parseFuel(await r.text());if(v){bz=v;break}}}catch(e){}}})()
+ ]);
+ setCurMonthPrices(ac,dc,'auto');
+ saveFuelObj({benzin:bz,ts:Date.now()});
+ const ia=$('#in-pac'),id=$('#in-pdc');
+ if(ia)ia.value=f2(ac);
+ if(id)id.value=f2(dc);
+ if(m)m.innerHTML=priceNoteHTML()}
+
+function pastMonthsList(){
+ ensurePriceHist();
+ const cym=curYM(),set=new Set([offYM(1),offYM(2)]);
+ if(D&&D.charges)D.charges.forEach(c=>{const k=ymKey(c.t0);if(k<cym)set.add(k)});
+ return[...set].filter(k=>k<cym).sort().reverse().slice(0,6)}
+
+function priceUI(){
+ const p=getPricesForYM(curYM()),pms=pastMonthsList();
+ const pastRows=pms.map(ym=>{
+  const mp=getPricesForYM(ym);
+  return `<div class="phist-row"><span class="pm">${escH(ymTitle(ym))}</span><input id="ph-ac-${ym}" class="inp" value="${escH(f2(mp.ac))}" placeholder="AC" inputmode="decimal" maxlength="7" oninput="onPastPriceInput('${ym}')"><input id="ph-dc-${ym}" class="inp" value="${escH(f2(mp.dc))}" placeholder="DC" inputmode="decimal" maxlength="7" oninput="onPastPriceInput('${ym}')"></div>`}).join('');
+ return `<label class="s" style="display:block;margin-top:16px">Şarj birim fiyatları (TL / kWh) · Bu Ay (${TR[new Date().getMonth()]})</label>
+ <div class="row" style="gap:8px;align-items:flex-end;margin-top:6px">
+  <div style="flex:1"><span class="s" style="font-size:10px">AC</span><input id="in-pac" class="inp" style="margin-top:3px" value="${escH(f2(p.ac))}" placeholder="AC TL" inputmode="decimal" maxlength="7" oninput="onPriceInput()"></div>
+  <div style="flex:1"><span class="s" style="font-size:10px">DC</span><input id="in-pdc" class="inp" style="margin-top:3px" value="${escH(f2(p.dc))}" placeholder="DC TL" inputmode="decimal" maxlength="7" oninput="onPriceInput()"></div>
+  <button class="btn on" type="button" style="white-space:nowrap;height:44px" onclick="fetchAutoPrices()">Otomatik</button>
+ </div>
+ <div id="pricem" class="s" style="margin-top:6px">${priceNoteHTML()}</div>
+ <button type="button" class="phist-btn" onclick="togglePastPrices()">🔒 Geçmiş ay fiyatları (kilitli)</button>
+ <div id="phist-wrap" class="phist-box" style="${PHOPEN?'':'display:none'}">
+  <div class="s">Önceki ayların birim fiyatları burada kilitli tutulur; üstteki Bu Ay fiyatını değiştirdiğinizde bu aylar etkilenmez. İsterseniz geçmiş bir ayın AC / DC fiyatını buradan düzeltebilirsiniz:</div>
+  <div class="phist-row" style="margin-top:6px"><span class="pm s">Dönem</span><span class="s" style="flex:1">AC (TL/kWh)</span><span class="s" style="flex:1">DC (TL/kWh)</span></div>
+  ${pastRows}
+  <div id="ph-msg" class="s" style="margin-top:6px"></div>
+ </div>`}
+
+/* ---- Eksik Sürüş Dış Sıcaklıklarını Tamamlama (Tabloda outside_temp boşsa Open-Meteo arşivinden tamamlar) ---- */
+let WX={};try{WX=JSON.parse(localStorage.getItem(WXK)||'{}')||{}}catch(e){WX={}}
+let WXPEND=false;
+const wxHourKey=ts=>{const d=new Date(ts);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:00`};
+const ymdStr=ts=>{const d=new Date(ts);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+
+async function backfillTripTemps(data){
+ if(!data||data.demo||!data.trips||!data.trips.length)return;
+ let filledFromCache=false;
+ const missing=[];
+ for(const t of data.trips){
+  if(t.tmp!=null)continue;
+  const hk=wxHourKey(t.t0);
+  if(WX[hk]!=null){t.tmp=WX[hk];filledFromCache=true}
+  else missing.push(t)}
+ if(filledFromCache&&tab==='stat')draw();
+ if(!missing.length||WXPEND)return;
+ const refG=missing.find(t=>hasCoords(t))||(hasCoords(data.geo)?data.geo:null);
+ if(!refG)return;
+ WXPEND=true;
+ try{
+  const tMin=Math.min(...missing.map(t=>t.t0)),tMax=Math.max(...missing.map(t=>t.t0));
+  const fiveDaysAgo=sod(Date.now())-4*864e5;
+  const urls=[];
+  if(tMin<fiveDaysAgo){
+   const eTs=Math.min(tMax,fiveDaysAgo);
+   urls.push(`https://archive-api.open-meteo.com/v1/archive?latitude=${refG.lat.toFixed(3)}&longitude=${refG.lon.toFixed(3)}&start_date=${ymdStr(tMin)}&end_date=${ymdStr(eTs)}&hourly=temperature_2m&timezone=auto`)}
+  if(tMax>=fiveDaysAgo){
+   urls.push(`https://api.open-meteo.com/v1/forecast?latitude=${refG.lat.toFixed(3)}&longitude=${refG.lon.toFixed(3)}&past_days=7&forecast_days=1&hourly=temperature_2m&timezone=auto`)}
+  let got=false;
+  for(const u of urls){
+   try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();
+    const tm=j?.hourly?.time,tv=j?.hourly?.temperature_2m;
+    if(Array.isArray(tm)&&Array.isArray(tv)){
+     for(let i=0;i<tm.length;i++)if(tv[i]!=null)WX[tm[i]]=tv[i];
+     got=true}}catch(e){}}
+  if(got){
+   const keys=Object.keys(WX);if(keys.length>4500){keys.sort().slice(0,keys.length-4000).forEach(k=>delete WX[k])}
+   try{localStorage.setItem(WXK,JSON.stringify(WX))}catch(e){}
+   let upd=false;
+   for(const t of data.trips){if(t.tmp==null){const v=WX[wxHourKey(t.t0)];if(v!=null){t.tmp=v;upd=true}}}
+   if(upd&&tab==='stat')draw()}
+ }finally{WXPEND=false}}
+
+/* ---- Türkiye İl / İlçe Akıllı Konum Çözümleyici (Aynı ilse İlçe → İlçe, farklı ilse İl → İl) ---- */
+const TR_IL_MAP={
+ // İstanbul ilçeleri
+ 'adalar':'İstanbul','arnavutköy':'İstanbul','ataşehir':'İstanbul','avcılar':'İstanbul','bağcılar':'İstanbul','bahçelievler':'İstanbul','bakırköy':'İstanbul','başakşehir':'İstanbul','bayrampaşa':'İstanbul','beşiktaş':'İstanbul','beykoz':'İstanbul','beylikdüzü':'İstanbul','beyoğlu':'İstanbul','büyükçekmece':'İstanbul','çatalca':'İstanbul','çekmeköy':'İstanbul','esenler':'İstanbul','esenyurt':'İstanbul','eyüpsultan':'İstanbul','eyüp':'İstanbul','fatih':'İstanbul','gaziosmanpaşa':'İstanbul','güngören':'İstanbul','kadıköy':'İstanbul','kağıthane':'İstanbul','kartal':'İstanbul','küçükçekmece':'İstanbul','maltepe':'İstanbul','pendik':'İstanbul','sancaktepe':'İstanbul','sarıyer':'İstanbul','silivri':'İstanbul','sultanbeyli':'İstanbul','sultangazi':'İstanbul','şile':'İstanbul','şişli':'İstanbul','tuzla':'İstanbul','ümraniye':'İstanbul','üsküdar':'İstanbul','zeytinburnu':'İstanbul',
+ // Kocaeli, Sakarya, Bursa, Yalova, Tekirdağ, Ankara, İzmir sık kullanılan ilçeler
+ 'gebze':'Kocaeli','darıca':'Kocaeli','çayırova':'Kocaeli','dilovası':'Kocaeli','körfez':'Kocaeli','derince':'Kocaeli','izmit':'Kocaeli','kartepe':'Kocaeli','başiskele':'Kocaeli','gölcük':'Kocaeli','karamürsel':'Kocaeli','kandıra':'Kocaeli',
+ 'adapazarı':'Sakarya','serdivan':'Sakarya','erenler':'Sakarya','arifiye':'Sakarya','sapanca':'Sakarya','hendek':'Sakarya','akyazı':'Sakarya','karasu':'Sakarya','pamukova':'Sakarya','geyve':'Sakarya',
+ 'osmangazi':'Bursa','nilüfer':'Bursa','yıldırım':'Bursa','gemlik':'Bursa','mudanya':'Bursa','inegöl':'Bursa','orhangazi':'Bursa','karacabey':'Bursa','mustafakemalpaşa':'Bursa','iznik':'Bursa',
+ 'çiftlikköy':'Yalova','altınova':'Yalova','çınarcık':'Yalova','armutlu':'Yalova',
+ 'çorlu':'Tekirdağ','çerkezköy':'Tekirdağ','ergene':'Tekirdağ','kapaklı':'Tekirdağ','süleymanpaşa':'Tekirdağ','marmaraereğlisi':'Tekirdağ','malkara':'Tekirdağ',
+ 'çankaya':'Ankara','keçiören':'Ankara','yenimahalle':'Ankara','mamak':'Ankara','etimesgut':'Ankara','sincan':'Ankara','altındağ':'Ankara','gölbaşı':'Ankara','pursaklar':'Ankara','polatlı':'Ankara',
+ 'konak':'İzmir','karşıyaka':'İzmir','bornova':'İzmir','buca':'İzmir','چiğli':'İzmir','çiğli':'İzmir','gaziemir':'İzmir','balçova':'İzmir','narlıdere':'İzmir','urla':'İzmir','çeşme':'İzmir','alaçatı':'İzmir','torbalı':'İzmir','menemen':'İzmir','aliağa':'İzmir',
+ 'bodrum':'Muğla','marmaris':'Muğla','fethiye':'Muğla','milas':'Muğla','datça':'Muğla','köyceğiz':'Muğla','ortaca':'Muğla','ula':'Muğla',
+ 'alanya':'Antalya','manavgat':'Antalya','serik':'Antalya','kemer':'Antalya','kaş':'Antalya','muratpaşa':'Antalya','konyaaltı':'Antalya','kepez':'Antalya',
+ 'edremit':'Balıkesir','ayvalık':'Balıkesir','bandırma':'Balıkesir','erdek':'Balıkesir','burhaniye':'Balıkesir','gönen':'Balıkesir','susurluk':'Balıkesir'
+};
+const TR_ILLER=['Adana','Adıyaman','Afyonkarahisar','Ağrı','Aksaray','Amasya','Ankara','Antalya','Ardahan','Artvin','Aydın','Balıkesir','Bartın','Batman','Bayburt','Bilecik','Bingöl','Bitlis','Bolu','Burdur','Bursa','Çanakkale','Çankırı','Çorum','Denizli','Diyarbakır','Düzce','Edirne','Elazığ','Erzincan','Erzurum','Eskişehir','Gaziantep','Giresun','Gümüşhane','Hakkari','Hatay','Iğdır','Isparta','İstanbul','İzmir','Kahramanmaraş','Karabük','Karaman','Kars','Kastamonu','Kayseri','Kırıkkale','Kırklareli','Kırşehir','Kilis','Kocaeli','Konya','Kütahya','Malatya','Manisa','Mardin','Mersin','Muğla','Muş','Nevşehir','Niğde','Ordu','Osmaniye','Rize','Sakarya','Samsun','Siirt','Sinop','Sivas','Şanlıurfa','Şırnak','Tekirdağ','Tokat','Trabzon','Tunceli','Uşak','Van','Yalova','Yozgat','Zonguldak'];
+const trLow=s=>String(s||'').toLocaleLowerCase('tr-TR').trim();
+const capTr=s=>{s=String(s||'').trim();return s?s[0].toLocaleUpperCase('tr-TR')+s.slice(1):''};
+
+function approxProvFromCoord(lat,lon){
+ if(!Number.isFinite(lat)||!Number.isFinite(lon))return '';
+ if(lat>=40.78&&lat<=41.35&&lon>=27.95&&lon<=29.45)return 'İstanbul';
+ if(lat>=40.60&&lat<=41.22&&lon>29.45&&lon<=30.22)return 'Kocaeli';
+ if(lat>=40.50&&lat<=41.15&&lon>30.22&&lon<=30.85)return 'Sakarya';
+ if(lat>=40.45&&lat<=40.72&&lon>=28.75&&lon<=29.60)return 'Yalova';
+ if(lat>=39.90&&lat<=40.52&&lon>=28.10&&lon<=29.80)return 'Bursa';
+ return ''}
+
+function extractLocParts(obj){
+ // obj: {name, lat, lon}
+ let raw=String(obj?.name||obj?.area||'').trim(),k='';
+ if(hasCoords(obj)){
+  k=obj.lat.toFixed(3)+','+obj.lon.toFixed(3);
+  if(!raw&&GC[k])raw=GC[k];
+  if(!raw&&!GF[k]&&!GQ.includes(k)){GQ.push(k);gpump()}}
+ const meta=k?GCM[k]:null;
+ let dist=meta?.d||'',prov=meta?.p||'';
+ if(raw){
+  const parts=raw.split(/[,/·-]+/).map(s=>s.trim()).filter(Boolean);
+  for(const pt of parts){
+   const lw=trLow(pt);
+   const foundIl=TR_ILLER.find(il=>trLow(il)===lw);
+   if(foundIl){prov=foundIl;continue}
+   if(TR_IL_MAP[lw]){dist=capTr(lw);if(!prov)prov=TR_IL_MAP[lw];continue}
+   // Kelime bazlı kontrol (ör. "Trugo Hızlı Şarj Pendik")
+   for(const w of lw.split(/\s+/)){
+    const cl=w.replace(/[^a-zçğıöşü]/gi,'');
+    if(!cl)continue;
+    const fIl=TR_ILLER.find(il=>trLow(il)===cl);
+    if(fIl)prov=fIl;
+    else if(TR_IL_MAP[cl]){dist=capTr(cl);if(!prov)prov=TR_IL_MAP[cl]}}}
+  if(!dist&&parts.length){dist=parts.length>=2?parts.at(-1):parts[0]}
+ }
+ if(!prov&&dist){const mp=TR_IL_MAP[trLow(dist)];if(mp)prov=mp}
+ if(!prov&&hasCoords(obj))prov=approxProvFromCoord(obj.lat,obj.lon);
+ return{dist:dist||prov||raw,prov:prov||'',raw,k,pending:!raw&&Boolean(k)&&!GF[k]}}
+
+// İki nokta arası özet: aynı ildeyse "İlçe → İlçe", farklı ildeyse "İl → İl"
+function shortTripRoute(t){
+ if(!t)return '';
+ const A=extractLocParts({name:t.name0,lat:t.lat0,lon:t.lon0});
+ const B=extractLocParts({name:t.name,lat:t.lat,lon:t.lon});
+ const keys=[A.k,B.k].filter(Boolean).join(',');
+ const attr=keys?` data-rg="${keys}"`:'';
+ if(A.pending||B.pending){
+  const fb=[A.dist||'…',B.dist||'…'].join(' → ');
+  return `<span${attr}>${escH(fb)}</span>`}
+ if(A.prov&&B.prov&&trLow(A.prov)!==trLow(B.prov)){
+  return `<span${attr}>${escH(A.prov)} → ${escH(B.prov)}</span>`}
+ const d1=A.dist||A.prov||'Konum',d2=B.dist||B.prov||'Konum';
+ return `<span${attr}>${escH(d1)} → ${escH(d2)}</span>`}
+
+function shortPointLoc(obj){
+ if(!obj)return 'Konum yok';
+ if(obj.name||obj.area)return escH(obj.name||obj.area);
+ return pl(obj)}
+
 /* ---- Arayüz ---- */
 const IC={g:'<path d="M5 16l1.5-5a2 2 0 012-1.5h7a2 2 0 012 1.5L19 16M4 16h16v3H4zM7 19v1.5M17 19v1.5"/>',s:'<path d="M3 19c3 0 3-14 6-14s3 14 6 14 3-8 6-8"/>',c:'<path d="M13 3L5 13h6l-1 8 8-10h-6z"/>',i:'<path d="M6 20V11M12 20V5M18 20v-6"/>',a:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>'};
 const TABS=[['genel','Genel','g'],['surus','Sürüşler','s'],['sarj','Şarj','c'],['stat','İstatistik','i'],['ayar','Ayarlar','a']];
-let D,tab='genel',fl='today',sm='week',cf='month';
+let D,tab='genel',fl='today',sm='month',cf='month',tf='all';
 /* Dönemler: m1 = geçen ay, m2 = iki önceki ay */
 const OFF={month:0,m1:1,m2:2};
 const mStart=k=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth()-k,1)};
 const mName=k=>TR[mStart(k).getMonth()];
 const inR=(t,m)=>m=='all'||(m=='today'?t>=sod(Date.now()):m=='week'?t>=ws():t>=mStart(OFF[m]).getTime()&&t<mStart(OFF[m]-1).getTime());
 const LBL=k=>({today:'Bugün',week:'Hafta',month:'Bu Ay',m1:mName(1),m2:mName(2),all:'Tümü'})[k];
-const tabs=(keys,sel,v)=>`<div class="tab per">${keys.map(k=>`<button class="${sel==k?'on':''}" onclick="${v}='${k}';draw()">${v=='sm'&&k=='month'?'Ay':LBL(k)}</button>`).join('')}</div>`;
-const trCard0=t=>`<div class="card"><div class="row"><div><b>${pl(t)}</b><div class="s" style="margin-top:4px">${hm(t.t0)}–${hm(t.t1)} · ${f1(t.km)} km${t.s0!=null?` · %${Math.round(t.s0)} → %${Math.round(t.s1)}`:''}</div></div><div style="text-align:right" class="${cc(t.cons)}"><b style="font-size:20px">${f1(t.cons)}</b><div class="s">kWh/100</div></div></div></div>`;
+const tabs=(keys,sel,v)=>`<div class="tab per">${keys.map(k=>`<button class="${sel==k?'on':''}" onclick="${v}='${k}';draw()">${LBL(k)}</button>`).join('')}</div>`;
+function tripRouteHTML(t){
+ const hasStart=Boolean(t.name0||hasCoords({lat:t.lat0,lon:t.lon0}));
+ const endH=pl(t);
+ if(!hasStart)return `<div class="route-line"><span>${endH}</span></div>`;
+ const stObj={name:t.name0,lat:t.lat0,lon:t.lon0};
+ const stH=pl(stObj);
+ if(t.name0&&t.name&&t.name0.trim()===t.name.trim())return `<div class="route-line"><span>${stH}</span><span class="route-arr">→</span><span>${endH}</span></div>`;
+ return `<div class="route-line"><span>${stH}</span><span class="route-arr">→</span><span>${endH}</span></div>`}
+
+const trCard0=t=>{
+ const ci=tripCostInfo(t,D);
+ const costBadge=ci?`<span class="cost-pill ${ci.type.toLowerCase()}" title="${ci.type} tarife (${f2(ci.unit)} TL/kWh) · ${f1(ci.kwh)} kWh">${fTL(ci.cost)} (${ci.type})</span>`:'';
+ return `<div class="card"><div class="row" style="align-items:flex-start"><div style="min-width:0;flex:1">${tripRouteHTML(t)}<div class="s" style="margin-top:5px;display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span>${hm(t.t0)}–${hm(t.t1)} · ${f1(t.km)} km${t.s0!=null?` · %${Math.round(t.s0)} → %${Math.round(t.s1)}`:''}</span>${costBadge}</div></div><div style="text-align:right;flex:none" class="${cc(t.cons)}"><b style="font-size:20px">${f1(t.cons)}</b><div class="s">kWh/100</div></div></div></div>`};
+
 const chT=c=>{const a=new Date(c.t0),b=new Date(c.t1),d=x=>x.getDate()+' '+TR[x.getMonth()];return sod(c.t0)==sod(c.t1)?`${d(a)} · ${hm(c.t0)}–${hm(c.t1)}`:`${d(a)} ${hm(c.t0)} → ${d(b)} ${hm(c.t1)}`};
-const chCard0=c=>`<div class="card"><div class="row"><b>${pl(c)}</b><b class="g" style="white-space:nowrap">+${f1(c.kwh)} kWh</b></div><div class="s" style="margin-top:4px">${chT(c)}</div><div class="trk"><i style="left:${c.s0}%;width:${c.s1-c.s0}%"></i></div><div class="row s"><span>%${Math.round(c.s0)}</span><b style="color:var(--t)">%${Math.round(c.s1)}</b></div></div>`;
+
+const chCard0=c=>{
+ const tp=getChargeType(c),unit=chargeUnitPrice(c),cost=chargeCostVal(c),kw=chargeKw(c),sp=chargeSpanInfo(c,D);
+ const toggle=`<div class="acdc" onclick="event.stopPropagation()"><button type="button" class="${tp==='AC'?'on-ac':''}" onclick="setChargeType(${c.t0},'AC')">AC</button><button type="button" class="${tp==='DC'?'on-dc':''}" onclick="setChargeType(${c.t0},'DC')">DC</button></div>`;
+ const spanKmTxt=sp.km>=0.2?`${sp.isOpen?'Şarjdan beri':'Şarj arası'}: <b>${f1(sp.km)} km</b>`:(sp.isOpen?'Şarj sonrası sürüş bekleniyor':'Şarj arası sürüş yok');
+ const r100Txt=sp.range100?`%100 menzil ≈ <b>${f0(sp.range100)} km</b>`:'';
+ return `<div class="card"><div class="row" style="align-items:flex-start"><div style="min-width:0;flex:1"><b>${pl(c)}</b><div class="s" style="margin-top:4px">${chT(c)}${kw?` · ort. şarj gücü ${f1(kw)} kW`:''}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none"><div style="display:flex;align-items:center;gap:6px">${toggle}<b class="${tp==='DC'?'o':'g'}" style="white-space:nowrap">+${f1(c.kwh)} kWh</b></div><span class="s" style="color:#ffffffb3">${fTL(cost)}</span></div></div><div class="trk"><i style="left:${c.s0}%;width:${Math.max(1,c.s1-c.s0)}%;background:${tp==='DC'?'var(--o)':'var(--g)'}"></i></div><div class="row s"><span>%${Math.round(c.s0)}</span><b style="color:var(--t)">%${Math.round(c.s1)}</b></div><div class="ch-meta"><span>${spanKmTxt}</span><span>${r100Txt}</span></div></div>`};
 
 /* ---- Kayıt silme: sola kaydır → Sil (silinenler bu cihazda saklanır, hesaplardan düşer) ---- */
 let DEL={t:[],c:[]};try{const d=JSON.parse(localStorage.getItem('mp_del')||'null');if(d&&d.t&&d.c)DEL=d}catch(e){}
@@ -515,31 +974,257 @@ function view(){let h='';const T=D.trips,C=D.charges;
 `}
  else if(tab=='surus'){const L=T.filter(t=>inR(t.t0,fl)).reverse(),km=L.reduce((a,t)=>a+t.km,0),cs=L.filter(t=>t.cons),ckm=cs.reduce((a,t)=>a+t.km,0),av=ckm?cs.reduce((a,t)=>a+t.cons*t.km,0)/ckm:null;
   h=`<h1>Sürüşler</h1>${tabs(['today','month','m1','m2','all'],fl,'fl')}
-  <div class="grid"><div class="card"><div class="s">Sürüş</div><div class="v">${L.length}</div></div><div class="card"><div class="s">Mesafe</div><div class="v">${f1(km)} <small>km</small></div></div><div class="card"><div class="s">Ortalama</div><div class="v">${f1(av)} <small>kWh/100</small></div></div></div>`;
+  <div class="grid grid2"><div class="card"><div class="s">Mesafe</div><div class="v">${f1(km)} <small>km</small></div></div><div class="card"><div class="s">Ortalama</div><div class="v">${f1(av)} <small>kWh/100</small></div></div></div>`;
   let ld='';for(const t of L){const d=dlab(t.t0);if(d!=ld){h+=`<h2>${d}</h2>`;ld=d}h+=trCard(t)}if(!L.length)h+='<div class="card s">Bu aralıkta sürüş yok</div>'}
- else if(tab=='sarj'){const M=C.filter(c=>inR(c.t0,cf)),tot=M.reduce((a,c)=>a+c.kwh,0),k=OFF[cf]||0,ttl=cf=='all'?'Toplam şarj edilen':mName(k)+"'"+['ta','ta','ta','da','ta','da','da','ta','de','de','da','ta'][mStart(k).getMonth()]+' şarj edilen';
-  h=`<h1>Şarj</h1>${tabs(['month','m1','m2','all'],cf,'cf')}<div class="card"><div class="s">${ttl}</div><div class="big">${f1(tot)} <small class="s" style="font-size:14px">kWh</small></div><div class="grid" style="margin:12px 0 0;grid-template-columns:1fr 1fr"><div class="card"><div class="s">Şarj sayısı</div><div class="v">${M.length}</div></div><div class="card"><div class="s">Şarj başına ort.</div><div class="v">${M.length?f1(tot/M.length):'–'} <small>kWh</small></div></div></div></div><h2>Son şarjlar</h2>${[...M].reverse().map(chCard).join('')||'<div class="card s">Bu aralıkta şarj kaydı yok</div>'}<div class="foot">Şarj, tablodaki batarya yüzdesi en az ${CFG.minCharge} puan arttığında kaydedilir. Araç kapalıyken yapılan şarjlar (örn. %19 → %100), araç tekrar açılıp yeni veri gelince eklenir.</div>`}
+ else if(tab=='sarj'){const M=C.filter(c=>inR(c.t0,cf)),tot=M.reduce((a,c)=>a+c.kwh,0),k=OFF[cf]||0,mPr=cf=='all'?getPricesForYM(curYM()):getPricesForYM(offYM(k)),ttl=cf=='all'?'Toplam şarj edilen':mName(k)+"'"+['ta','ta','ta','da','ta','da','da','ta','de','de','da','ta'][mStart(k).getMonth()]+' şarj edilen';
+  const acM=M.filter(c=>getChargeType(c)==='AC'),dcM=M.filter(c=>getChargeType(c)==='DC');
+  const acKwh=acM.reduce((a,c)=>a+c.kwh,0),dcKwh=dcM.reduce((a,c)=>a+c.kwh,0);
+  const acCost=acM.reduce((a,c)=>a+chargeCostVal(c),0),dcCost=dcM.reduce((a,c)=>a+chargeCostVal(c),0),totCost=acCost+dcCost;
+  const acUnitLbl=cf=='all'&&acKwh>0?f2(acCost/acKwh):f2(mPr.ac),dcUnitLbl=cf=='all'&&dcKwh>0?f2(dcCost/dcKwh):f2(mPr.dc);
+  h=`<h1>Şarj</h1>${tabs(['month','m1','m2','all'],cf,'cf')}<div class="card"><div class="row" style="align-items:baseline"><div><div class="s">${ttl}</div><div class="big">${f1(tot)} <small class="s" style="font-size:14px">kWh</small></div></div><div style="text-align:right"><div class="s">Toplam tutar</div><div class="v">${fTL(totCost)}</div></div></div><div class="grid" style="margin:12px 0 0;grid-template-columns:1fr 1fr"><div class="card" style="border-color:#34d05833"><div class="s"><span class="g">●</span> AC Şarj (${acUnitLbl} ₺)</div><div class="v" style="margin-top:4px">${f1(acKwh)} <small>kWh</small></div><div class="s" style="margin-top:3px;color:var(--g);font-weight:600">${fTL(acCost)}</div></div><div class="card" style="border-color:#ffa72633"><div class="s"><span class="o">●</span> DC Şarj (${dcUnitLbl} ₺)</div><div class="v" style="margin-top:4px">${f1(dcKwh)} <small>kWh</small></div><div class="s" style="margin-top:3px;color:var(--o);font-weight:600">${fTL(dcCost)}</div></div></div></div><h2>Son şarjlar</h2>${[...M].reverse().map(chCard).join('')||'<div class="card s">Bu aralıkta şarj kaydı yok</div>'}<div class="foot">Ort. şarj hızı 22 kWh/saat üzerindeyse otomatik <b>DC</b>, diğer durumlarda <b>AC</b> seçilir; kart üzerindeki AC / DC düğmesinden değiştirebilirsiniz.</div>`}
  else if(tab=='ayar'){const sv=getSet();
   h=`<h1>Ayarlar</h1><div class="card"><label class="s" for="in-p">Plaka</label><input id="in-p" class="inp" value="${escH(sv.plate||'')}" placeholder="Örn. 41 ABC 041" maxlength="14" autocapitalize="characters" autocomplete="off">
   <label class="s" for="in-km" style="display:block;margin-top:16px">Güncel km</label><input id="in-km" class="inp" value="${escH(sv.km==null?'':sv.km)}" placeholder="Örn. 41.000" inputmode="decimal" maxlength="9" autocomplete="off">
   <div id="kmn" class="s" style="margin-top:6px">${kmNote()}</div>
   ${carUI()}
   ${calUI()}
+  ${priceUI()}
   <label class="s" for="in-l" style="display:block;margin-top:16px">Google Sheets veri bağlantısı</label><input id="in-l" class="inp" value="${escH(sv.link||'')}" placeholder="https://docs.google.com/spreadsheets/d/…" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false">
   <div class="s" style="margin-top:8px">Google Sheets bağlantısını yapıştırın. Tarayıcının okuyabilmesi için tablo bağlantıya sahip kişilere açık veya web’de yayımlanmış olmalı. Plaka, özel adres veya hassas konum içeren tabloları herkese açmayın. Bağlantı girilene kadar örnek veri gösterilir.</div>
   <div id="delbox" class="s" style="margin-top:16px">${delNote()}</div>
   <div class="tab" style="margin:16px 0 0"><button class="on" onclick="saveSet()">Kaydet</button><button onclick="resetSet()">Temizle</button></div><div id="st" class="s" style="margin-top:12px">${statusTxt()}</div></div>
   <div class="foot">Ayarlar bu cihazın tarayıcısında saklanır. Başka bir telefonda ya da bilgisayarda ayrıca girmeniz gerekir.</div>`}
- else{const L=T.filter(t=>inR(t.t0,sm)),all=sm=='all';let v,lab,ttl;
-  if(sm=='week'){const st=ws();v=Array(7).fill(0);lab=i=>DAY[i];ttl='Bu hafta';L.forEach(t=>{const i=Math.round((sod(t.t0)-st)/864e5);if(i<7)v[i]+=t.km})}
-  else if(all){const mi=t=>{const d=new Date(t);return d.getFullYear()*12+d.getMonth()},end=mi(Date.now()),st=Math.max(end-11,T.length?mi(T[0].t0):end);
-   v=Array(end-st+1).fill(0);lab=i=>TR[(st+i)%12].slice(0,3);ttl='Tümü';L.forEach(t=>{const i=mi(t.t0)-st;if(i>=0)v[i]+=t.km})}
-  else{const d=mStart(OFF[sm]),n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();v=Array(n).fill(0);lab=i=>i%5==0||i==n-1?i+1:'&nbsp;';ttl=sm=='month'?'Bu ay':mName(OFF[sm]);L.forEach(t=>v[new Date(t.t0).getDate()-1]+=t.km)}
-  const mx=Math.max(...v,1),tt=L.reduce((a,t)=>a+t.km,0),CS=L.filter(t=>t.cons),L6=CS.slice(-6).reverse(),km=CS.reduce((a,t)=>a+t.km,0),av=km?CS.reduce((a,t)=>a+t.cons*t.km,0)/km:null;
-  h=`<h1>İstatistik</h1>${tabs(['week','month','m1','m2','all'],sm,'sm')}
-  <div class="card"><div class="s">${ttl}</div><div class="big">${f1(tt)} km</div><div class="bars"${v.length>12?' style="gap:2px"':''}>${v.map((x,i)=>`<div style="min-width:0"><i style="height:${x/mx*100*.8}%"></i>${lab(i)}</div>`).join('')}</div></div>
-  <div class="card"><div class="s">Ortalama tüketim</div><div class="row"><div class="big">${f1(av)} <small class="s" style="font-size:13px">kWh/100</small></div><span class="s">${CS.length} sürüş</span></div>${L6.map(t=>{const d=new Date(t.t0);return `<div class="hb"><span class="s">${pad(d.getDate())}.${pad(d.getMonth()+1)} ${hm(t.t0)}</span><div class="t"><i class="bg${cc(t.cons)}" style="width:${Math.min(t.cons/35,1)*100}%"></i></div><b class="${cc(t.cons)}">${f1(t.cons)}</b></div>`}).join('')}
-  <div class="s" style="margin-top:12px"><span class="g">●</span> 18 altı &nbsp;<span class="b">●</span> 18–26 &nbsp;<span class="o">●</span> 26 üstü</div></div>`}
+ else{
+  if(sm==='week')sm='month';
+  const L=T.filter(t=>inR(t.t0,sm)),MC=C.filter(c=>inR(c.t0,sm)),pr=sm=='all'?getPricesForYM(curYM()):getPricesForYM(offYM(OFF[sm]||0)),flObj=getFuel();
+  const ttl=sm=='all'?'Tüm dönemler':sm=='month'?'Bu ay':mName(OFF[sm]);
+  const totKm=L.reduce((a,t)=>a+t.km,0);
+  const CS=L.filter(t=>t.cons),ckm=CS.reduce((a,t)=>a+t.km,0),avCons=ckm?CS.reduce((a,t)=>a+t.cons*t.km,0)/ckm:null;
+
+  // 1) AC / DC Şarj Karışımı (Her şarj kendi ayının kilitli tarifesiyle hesaplanır; Bu Ay güncellemeleri geçmiş ayları bozmaz!)
+  const acList=MC.filter(c=>getChargeType(c)==='AC'),dcList=MC.filter(c=>getChargeType(c)==='DC');
+  const acK=acList.reduce((a,c)=>a+c.kwh,0),dcK=dcList.reduce((a,c)=>a+c.kwh,0),chK=acK+dcK;
+  const acCost=acList.reduce((a,c)=>a+chargeCostVal(c),0),dcCost=dcList.reduce((a,c)=>a+chargeCostVal(c),0),chCost=acCost+dcCost;
+  const acP=chK?Math.round(acK/chK*100):0,dcP=chK?100-acP:0;
+  const acKws=acList.map(chargeKw).filter(x=>x!=null&&x>0),dcKws=dcList.map(chargeKw).filter(x=>x!=null&&x>0);
+  const acMaxKw=acKws.length?Math.max(...acKws):null,acMinKw=acKws.length?Math.min(...acKws):null;
+  const dcMaxKw=dcKws.length?Math.max(...dcKws):null,dcMinKw=dcKws.length?Math.min(...dcKws):null;
+
+  // 2) Tasarruf Tablosu: Elektrik maliyeti ve alınan kWh doğrudan AC/DC Şarj Karışımı ile birebir örtüşür!
+  //    (Eğer bu dönemde hiç şarj kaydı yoksa fakat sürüş varsa parantez içinde bilgi düşmeden 0 kWh / 0 TL gösterilir;
+  //     net yakıt tasarrufu ve km maliyeti dönemdeki alınan şarj maliyeti chCost üzerinden hesaplanır)
+  const BENZIN_LT=7.2,BENZIN_TL=flObj.benzin;
+  const iceLiters=totKm*(BENZIN_LT/100),iceCost=iceLiters*BENZIN_TL;
+  const savedTL=(totKm>=1&&iceCost>chCost)?(iceCost-chCost):(totKm>=1?0:null);
+  const savePct=(savedTL!=null&&iceCost>0&&chK>0)?Math.round(savedTL/iceCost*100):null;
+  const tlPerKm=(totKm>=1&&chCost>0)?(chCost/totKm):null;
+
+  // 3) Rekor Veriler
+  const fmtDur=min=>{if(!min||min<1)return '0 dk';const h=Math.floor(min/60),m=Math.round(min%60);return h>0?`${h} sa ${m} dk`:`${m} dk`};
+  const validRecs=CS.filter(t=>t.km>=3);
+  const bestTrip=validRecs.length?[...validRecs].sort((a,b)=>a.cons-b.cons)[0]:(CS.length?[...CS].sort((a,b)=>a.cons-b.cons)[0]:null);
+  const maxConsTrip=validRecs.length?[...validRecs].sort((a,b)=>b.cons-a.cons)[0]:(CS.length?[...CS].sort((a,b)=>b.cons-a.cons)[0]:null);
+  const longestTrip=L.length?[...L].sort((a,b)=>b.km-a.km)[0]:null;
+  const maxCh=MC.length?[...MC].sort((a,b)=>b.kwh-a.kwh)[0]:null;
+
+  // Çıkılan en yüksek rakım (konumlu)
+  let hiTrip=null;
+  for(const t of L){const pa=t.peakAlt??t.alt1??t.alt0;if(pa!=null&&(!hiTrip||pa>(hiTrip.peakAlt??hiTrip.alt1??hiTrip.alt0)))hiTrip=t}
+  const hiAlt=hiTrip?(hiTrip.peakAlt??hiTrip.alt1??hiTrip.alt0):null;
+
+  // En uzun süreli sürüş (konumlu)
+  let durTrip=null,maxDurMin=0;
+  for(const t of L){const dm=((t.tDriveEnd||t.t1)-t.t0)/6e4;if(dm>0&&dm<1440&&dm>maxDurMin){maxDurMin=dm;durTrip=t}}
+
+  // Gece (20:00 - 06:00) / Gündüz (06:00 - 20:00) Sürüş Oranı (km bazlı)
+  let nightKm=0,dayKm=0;
+  for(const t of L){const hr=new Date(t.t0).getHours();if(hr>=20||hr<6)nightKm+=t.km;else dayKm+=t.km}
+  const ndTot=nightKm+dayKm,dayPct=ndTot>0?Math.round(dayKm/ndTot*100):null,nightPct=dayPct!=null?(100-dayPct):null;
+
+  // Kümülatif Tırmanış ve İniş + en çok tırmanılan/inilen sürüş konumu
+  let totClimb=0,totDesc=0,topClimbTrip=null,topDescTrip=null;
+  for(const t of L){
+   const cl=t.climbSum??Math.max(0,t.dAlt||0),ds=t.descSum??Math.max(0,-(t.dAlt||0));
+   totClimb+=cl;totDesc+=ds;
+   if(!topClimbTrip||cl>(topClimbTrip.climbSum??Math.max(0,topClimbTrip.dAlt||0)))topClimbTrip=t;
+   if(!topDescTrip||ds>(topDescTrip.descSum??Math.max(0,-(topDescTrip.dAlt||0))))topDescTrip=t}
+
+  // Hız Limitleri ve Dağılım + Rölanti Süresi
+  let topSpd=0,totIdleMin=0,totDriveMin=0;
+  const aggBins=[0,0,0,0];
+  for(const t of L){
+   if((t.maxSpd||0)>topSpd)topSpd=t.maxSpd;
+   totIdleMin+=(t.idleMin||0);
+   const dm=((t.tDriveEnd||t.t1)-t.t0)/6e4;if(dm>0&&dm<1440)totDriveMin+=dm;
+   if(t.sBins)for(let i=0;i<4;i++)aggBins[i]+=t.sBins[i]}
+  const sumBins=aggBins.reduce((a,b)=>a+b,0);
+  const bPct=i=>sumBins>0?Math.round(aggBins[i]/sumBins*100):0;
+  const idlePct=totDriveMin>0?Math.min(95,Math.round(totIdleMin/totDriveMin*100)):null;
+
+  // Karbon & Doğa Etkisi
+  const driveKwhEst=L.reduce((a,t)=>a+(t.kwh||((t.cons&&t.km)?t.cons*t.km/100:0)),0);
+  const savedCo2=Math.max(0,iceLiters*2.31-driveKwhEst*0.42),treeEq=savedCo2/22;
+
+  // 4) Hız - Tüketim Eğrisi & Dış Sıcaklık Analizi: Hangi hız ve dış sıcaklıkta aracın en ekonomik çalıştığının tespiti
+  const baseCurveSrc=CS.length>=5?CS:T.filter(t=>t.cons);
+  const inTempFilter=(t,mode)=>{
+   if(mode==='all')return true;
+   if(t.tmp==null)return false;
+   return mode==='cold'?t.tmp<10:mode==='mild'?(t.tmp>=10&&t.tmp<=20):t.tmp>20};
+  const curveSrc=baseCurveSrc.filter(t=>inTempFilter(t,tf));
+  const wAvgTemp=arr=>{const wt=arr.filter(t=>t.tmp!=null),k=wt.reduce((a,t)=>a+t.km,0);return k>0?wt.reduce((a,t)=>a+t.tmp*t.km,0)/k:null};
+  const wAvgConsFlat=arr=>{const k=arr.reduce((a,t)=>a+t.km,0);return k>=1.5?arr.reduce((a,t)=>a+(t.consFlat??t.cons)*t.km,0)/k:null};
+  const curveAvgTemp=wAvgTemp(curveSrc);
+  const BANDS=[
+   {lbl:'0–30 km/s',tag:'Yoğun trafik',min:0,max:30},
+   {lbl:'30–50 km/s',tag:'Şehir içi akıcı',min:30,max:50},
+   {lbl:'50–70 km/s',tag:'Ana arter / çevre',min:50,max:70},
+   {lbl:'70–90 km/s',tag:'Sabit hız / duble yol',min:70,max:90},
+   {lbl:'90–110 km/s',tag:'Otoyol ekonomik',min:90,max:110},
+   {lbl:'110+ km/s',tag:'Otoyol yüksek hız',min:110,max:999}
+  ];
+  const bandRows=BANDS.map(b=>{
+   const arr=curveSrc.filter(t=>{const s=t.spd||CFG.baseSpeed;return s>=b.min&&s<b.max&&t.km>=1});
+   const k=arr.reduce((a,t)=>a+t.km,0);
+   const cVal=wAvgConsFlat(arr);
+   const tVal=wAvgTemp(arr);
+   return{...b,cons:cVal,tmp:tVal,km:k,cnt:arr.length}});
+  const filledBands=bandRows.filter(b=>b.cons!=null);
+  const bestBand=filledBands.length?[...filledBands].sort((a,b)=>a.cons-b.cons)[0]:null;
+  const maxBandCons=filledBands.length?Math.max(...filledBands.map(b=>b.cons),24):28;
+  // Dış sıcaklık kuşaklarına göre tüketim özeti (<10°C, 10–20°C, >20°C)
+  const tColdCons=wAvgConsFlat(baseCurveSrc.filter(t=>inTempFilter(t,'cold')));
+  const tMildCons=wAvgConsFlat(baseCurveSrc.filter(t=>inTempFilter(t,'mild')));
+  const tWarmCons=wAvgConsFlat(baseCurveSrc.filter(t=>inTempFilter(t,'warm')));
+  const tColdAvg=wAvgTemp(baseCurveSrc.filter(t=>inTempFilter(t,'cold')));
+  const tMildAvg=wAvgTemp(baseCurveSrc.filter(t=>inTempFilter(t,'mild')));
+  const tWarmAvg=wAvgTemp(baseCurveSrc.filter(t=>inTempFilter(t,'warm')));
+
+  h=`<h1>İstatistik</h1>${tabs(['month','m1','m2','all'],sm,'sm')}
+
+  <div class="card">
+   <div class="row"><div><div class="s">AC / DC Şarj Karışımı (${ttl})</div><div class="big" style="margin-top:2px">${f1(chK)} <small class="s" style="font-size:13px">kWh</small> · <span style="font-size:20px">${fTL(chCost)}</span></div></div><div class="s" style="text-align:right">Ort. ${chK?f2(chCost/chK):f2(pr.ac)} ₺/kWh</div></div>
+   <div class="sbar-split"><i class="bgg" style="width:${acP}%"></i><i class="bgo" style="width:${dcP}%"></i></div>
+   <div class="row s"><span><span class="g">●</span> AC %${acP}</span><span><span class="o">●</span> DC %${dcP}</span></div>
+   <div class="stat-kv">
+    <div class="box" style="border-color:#34d05833">
+     <div class="s"><span class="g">●</span> AC Şarj (${f1(acK)} kWh · ${fTL(acCost)})</div>
+     <div class="rec-sub" style="margin-top:6px">Ort. en yüksek güç: <b style="color:var(--t)">${acMaxKw!=null?f1(acMaxKw)+' kW':'–'}</b></div>
+     <div class="rec-sub">Ort. en düşük güç: <b style="color:var(--t)">${acMinKw!=null?f1(acMinKw)+' kW':'–'}</b></div>
+    </div>
+    <div class="box" style="border-color:#ffa72633">
+     <div class="s"><span class="o">●</span> DC Şarj (${f1(dcK)} kWh · ${fTL(dcCost)})</div>
+     <div class="rec-sub" style="margin-top:6px">Ort. en yüksek güç: <b style="color:var(--t)">${dcMaxKw!=null?f1(dcMaxKw)+' kW':'–'}</b></div>
+     <div class="rec-sub">Ort. en düşük güç: <b style="color:var(--t)">${dcMinKw!=null?f1(dcMinKw)+' kW':'–'}</b></div>
+    </div>
+   </div>
+  </div>
+
+  <div class="card sav-card">
+   <div class="row"><div><div class="s" style="color:#8ce99a">Net Yakıt Tasarrufu (${ttl})</div><div class="big g" style="margin-top:2px">${savedTL!=null?fTL(savedTL):'–'}${savePct!=null?` <small class="s" style="color:#8ce99a;font-size:13px">(%${savePct})</small>`:''}</div></div><div style="text-align:right"><div class="s">Toplam Mesafe</div><div class="v">${f1(totKm)} <small>km</small></div>${tlPerKm!=null?`<div class="s" style="margin-top:2px">${f2(tlPerKm)} ₺/km</div>`:''}</div></div>
+   <div class="stat-kv">
+    <div class="box"><div class="s">Elektrik Maliyeti</div><div class="v g">${fTL(chCost)}</div><div class="s" style="margin-top:2px">${f1(chK)} kWh alındı</div></div>
+    <div class="box"><div class="s">Benzinli Olsaydı (7,2 L/100)</div><div class="v" style="color:#ffffffb3">${totKm>=1?fTL(iceCost):'–'}</div><div class="s" style="margin-top:2px">Toplam ${f1(iceLiters)} L benzin</div></div>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="row"><div class="s">Rekor Veriler (${ttl})</div><div class="s">Ort. ${f1(avCons)} kWh/100</div></div>
+   <div class="stat-kv">
+    <div class="box">
+     <div class="s">🏆 En Verimli Sürüş</div>
+     <div class="v g">${bestTrip?f1(bestTrip.cons)+' <small>kWh/100</small>':'–'}</div>
+     <div class="rec-sub">${bestTrip?`${f1(bestTrip.km)} km · %100≈${f0(CFG.kwh/bestTrip.cons*100)} km`:''}</div>
+     <div class="rec-loc">${bestTrip?shortTripRoute(bestTrip):'Veri yok'}</div>
+    </div>
+    <div class="box">
+     <div class="s">⚡ En Yüksek Tüketimli Sürüş</div>
+     <div class="v o">${maxConsTrip?f1(maxConsTrip.cons)+' <small>kWh/100</small>':'–'}</div>
+     <div class="rec-sub">${maxConsTrip?`${f1(maxConsTrip.km)} km · Ort. ${f0(maxConsTrip.spd||45)} km/s`:''}</div>
+     <div class="rec-loc">${maxConsTrip?shortTripRoute(maxConsTrip):'Veri yok'}</div>
+    </div>
+    <div class="box">
+     <div class="s">🛣️ En Uzun Sürüş</div>
+     <div class="v b">${longestTrip?f1(longestTrip.km)+' <small>km</small>':'–'}</div>
+     <div class="rec-sub">${longestTrip?`${f1(longestTrip.cons)} kWh/100 · ${dlab(longestTrip.t0).split(' · ')[0]}`:''}</div>
+     <div class="rec-loc">${longestTrip?shortTripRoute(longestTrip):'Veri yok'}</div>
+    </div>
+    <div class="box">
+     <div class="s">⏱️ En Uzun Süreli Sürüş</div>
+     <div class="v">${durTrip?fmtDur(maxDurMin):'–'}</div>
+     <div class="rec-sub">${durTrip?`${f1(durTrip.km)} km · Ort. ${f0(durTrip.spd||45)} km/s`:''}</div>
+     <div class="rec-loc">${durTrip?shortTripRoute(durTrip):'Veri yok'}</div>
+    </div>
+    <div class="box">
+     <div class="s">🔌 Tek Seferde En Yüksek Şarj</div>
+     <div class="v g">${maxCh?'+'+f1(maxCh.kwh)+' <small>kWh</small>':'–'}</div>
+     <div class="rec-sub">${maxCh?`+%${Math.round(maxCh.s1-maxCh.s0)} (%${Math.round(maxCh.s0)} → %${Math.round(maxCh.s1)}) · ${getChargeType(maxCh)}`:''}</div>
+     <div class="rec-loc">${maxCh?shortPointLoc(maxCh):'Şarj kaydı yok'}</div>
+    </div>
+    <div class="box">
+     <div class="s">🏔️ Çıkılan En Yüksek Rakım</div>
+     <div class="v">${hiAlt!=null?f0(hiAlt)+' <small>m</small>':'–'}</div>
+     <div class="rec-sub">${hiTrip?`${dlab(hiTrip.t0).split(' · ')[0]} · ${hm(hiTrip.t0)}`:''}</div>
+     <div class="rec-loc">${hiTrip?shortPointLoc({name:hiTrip.peakName,lat:hiTrip.peakLat,lon:hiTrip.peakLon}):'Rakım verisi yok'}</div>
+    </div>
+    <div class="box wide">
+     <div class="row"><div class="s">⛰️ Kümülatif Tırmanış ve İniş</div><div class="v" style="font-size:15px"><span class="o">↗ ${f0(totClimb)} m</span> &nbsp;·&nbsp; <span class="g">↘ ${f0(totDesc)} m</span></div></div>
+     <div class="rec-loc" style="margin-top:5px">En dik tırmanış: <b>${topClimbTrip?`+${f0(topClimbTrip.climbSum??Math.max(0,topClimbTrip.dAlt||0))} m`:'–'}</b> (${topClimbTrip?shortTripRoute(topClimbTrip):'–'}) · En uzun iniş: <b>${topDescTrip?`-${f0(topDescTrip.descSum??Math.max(0,-(topDescTrip.dAlt||0)))} m`:'–'}</b> (${topDescTrip?shortTripRoute(topDescTrip):'–'})</div>
+    </div>
+    <div class="box">
+     <div class="s">🌗 Gündüz / Gece Sürüş Oranı</div>
+     <div class="v">${dayPct!=null?`%${dayPct} <small>/ %${nightPct}</small>`:'–'}</div>
+     <div class="rec-sub">${ndTot>0?`☀️ ${f1(dayKm)} km · 🌙 ${f1(nightKm)} km`:'06:00–20:00 gündüz'}</div>
+    </div>
+    <div class="box">
+     <div class="s">🚦 Rölanti / Dur-Kalk Süresi</div>
+     <div class="v">${totDriveMin>0?fmtDur(totIdleMin):'–'}</div>
+     <div class="rec-sub">${idlePct!=null?`Toplam sürüş süresinin %${idlePct}'i`:'Trafikte bekleme'}</div>
+    </div>
+    <div class="box wide">
+     <div class="row"><div class="s">🚀 Hız Limitleri ve Dağılım</div><div class="s">Maks. Hız: <b style="color:var(--t)">${topSpd>0?f0(topSpd)+' km/s':'–'}</b></div></div>
+     <div class="sbar-split" style="height:8px;margin:8px 0 6px">
+      <i class="bgg" style="width:${bPct(0)}%"></i>
+      <i class="bgb" style="width:${bPct(1)}%"></i>
+      <i style="width:${bPct(2)}%;background:#a855f7"></i>
+      <i class="bgo" style="width:${bPct(3)}%"></i>
+     </div>
+     <div class="row s" style="flex-wrap:wrap;gap:6px;font-size:10.5px">
+      <span><span class="g">●</span> &lt;50: <b>%${bPct(0)}</b></span>
+      <span><span class="b">●</span> 50–90: <b>%${bPct(1)}</b></span>
+      <span><span style="color:#a855f7">●</span> 90–115: <b>%${bPct(2)}</b></span>
+      <span><span class="o">●</span> &gt;115 km/s: <b>%${bPct(3)}</b></span>
+     </div>
+    </div>
+    <div class="box wide">
+     <div class="row"><div><div class="s">🌲 Karbon &amp; Doğa Etkisi</div><div class="v g" style="margin-top:2px">${totKm>=1?f0(savedCo2)+' <small>kg CO₂ engellendi</small>':'–'}</div></div><div style="text-align:right" class="s">${totKm>=1?`<b>~${f1(treeEq)}</b> yetişkin ağacın<br>yıllık emilimine eşdeğer`:''}</div></div>
+    </div>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="row"><div class="s">Hız - Tüketim Eğrisi &amp; Dış Sıcaklık</div><div class="s">${curveAvgTemp!=null?`🌡️ Ort. <b style="color:var(--t)">${f1(curveAvgTemp)}°C</b>`:(D.temp!=null?`🌡️ ${f0(D.temp)}°C`:'')}</div></div>
+   <div class="tmp-pills">
+    <button type="button" class="tmp-pill${tf==='all'?' on':''}" onclick="tf='all';draw()">Tümü</button>
+    <button type="button" class="tmp-pill${tf==='cold'?' on':''}" onclick="tf='cold';draw()">❄️ &lt;10°C</button>
+    <button type="button" class="tmp-pill${tf==='mild'?' on':''}" onclick="tf='mild';draw()">🌤️ 10–20°C</button>
+    <button type="button" class="tmp-pill${tf==='warm'?' on':''}" onclick="tf='warm';draw()">☀️ &gt;20°C</button>
+   </div>
+   <div class="rec-sub" style="margin-bottom:8px">${bestBand?`${curveAvgTemp!=null?`Ort. <b>${f1(curveAvgTemp)}°C</b> dış sıcaklıkta a`:'A'}racınız en ekonomik <b class="g">${bestBand.lbl}</b> (${bestBand.tag}${bestBand.tmp!=null?` · 🌡️ ${f1(bestBand.tmp)}°C`:''}) aralığında çalışıyor: ort. <b class="g">${f1(bestBand.cons)} kWh/100</b> (~${f0(CFG.kwh/bestBand.cons*100)} km menzil).`:(tf!=='all'?'Seçilen dış sıcaklık aralığında yeterli sürüş kaydı bulunamadı.':'Hız aralığı analizi için yeterli sürüş verisi bekleniyor.')}</div>
+   ${bandRows.map(b=>{
+    if(b.cons==null)return `<div class="spd-row" style="opacity:.45"><span class="sl">${b.lbl}</span><div class="st"></div><span class="sv s" style="font-weight:400">Veri yok</span></div>`;
+    const isBest=bestBand&&b.lbl===bestBand.lbl;
+    const rng=Math.round(CFG.kwh/b.cons*100);
+    const col=isBest?'bgg':`bg${cc(b.cons)}`;
+    const tmpSub=b.tmp!=null?`<span class="sl-t">🌡️ ${f1(b.tmp)}°C</span>`:'';
+    return `<div class="spd-row${isBest?' best':''}"><span class="sl">${isBest?'★ ':''}${b.lbl}${tmpSub}</span><div class="st"><i class="${col}" style="width:${Math.min(1,b.cons/maxBandCons)*100}%"></i></div><span class="sv ${isBest?'g':cc(b.cons)}">${f1(b.cons)} <small class="s" style="font-weight:400">(${rng} km)</small></span></div>`}).join('')}
+   ${(tColdCons!=null||tMildCons!=null||tWarmCons!=null)?`<div class="tmp-grid">
+    <div class="tmp-box"><div class="tl">❄️ Soğuk (&lt;10°C)</div><div class="tv ${cc(tColdCons)}">${tColdCons!=null?f1(tColdCons):'–'}</div><div class="tr">${tColdCons!=null?`~${f0(CFG.kwh/tColdCons*100)} km${tColdAvg!=null?' · '+f0(tColdAvg)+'°C':''}`:'Veri yok'}</div></div>
+    <div class="tmp-box"><div class="tl">🌤️ Ilık (10–20°C)</div><div class="tv ${cc(tMildCons)}">${tMildCons!=null?f1(tMildCons):'–'}</div><div class="tr">${tMildCons!=null?`~${f0(CFG.kwh/tMildCons*100)} km${tMildAvg!=null?' · '+f0(tMildAvg)+'°C':''}`:'Veri yok'}</div></div>
+    <div class="tmp-box"><div class="tl">☀️ Sıcak (&gt;20°C)</div><div class="tv ${cc(tWarmCons)}">${tWarmCons!=null?f1(tWarmCons):'–'}</div><div class="tr">${tWarmCons!=null?`~${f0(CFG.kwh/tWarmCons*100)} km${tWarmAvg!=null?' · '+f0(tWarmAvg)+'°C':''}`:'Veri yok'}</div></div>
+   </div>`:''}
+   ${baseCurveSrc!==CS&&CS.length<5&&baseCurveSrc.length?`<div class="rec-sub" style="margin-top:6px">* Bu dönemde az sürüş olduğu için eğri tüm sürüş geçmişinizden (${baseCurveSrc.length} sürüş) hesaplandı.</div>`:''}
+  </div>`}
  return h}
 function draw(){$('#nav').innerHTML=TABS.map(t=>`<button class="${tab==t[0]?'on':''}" onclick="tab='${t[0]}';draw();scrollTo(0,0)"><svg viewBox="0 0 24 24">${IC[t[2]]}</svg>${t[1]}</button>`).join('');$('#v').innerHTML=view()}
 const $=s=>document.querySelector(s);
@@ -692,7 +1377,7 @@ function applySet(s){CFG.plate=((s.plate||'').trim()||DEF.plate).toUpperCase();c
  if(p&&p.csv){CFG.csv=p.csv;CFG.id=DEF.id;CFG.gid=DEF.gid}else if(p){CFG.csv='';CFG.id=p.id;CFG.gid=p.gid}else{CFG.csv='';CFG.id=DEF.id;CFG.gid=DEF.gid}}
 function loadSet(){applySet(getSet())}
 const statusTxt=()=>LASTERR?`<span class="o">${LASTERR}</span>`:(D&&D.demo)?`<span class="o">Tabloya ulaşıldı ama araç verisi (SOC, hız, konum) bulunamadı. Örnek veri gösteriliyor.</span>`:D?`<span class="g">✓ ${LASTN} satır okundu · konum adı dolu: ${LASTK} · son veri: ${dlab(D.last)} ${hm(D.last)}</span>`:'';
-async function saveSet(){const p=$('#in-p').value.trim().toUpperCase(),l=$('#in-l').value.trim(),st=$('#st'),kr=$('#in-km').value.trim(),km=parseKm(kr);
+async function saveSet(){onPriceInput();const p=$('#in-p').value.trim().toUpperCase(),l=$('#in-l').value.trim(),st=$('#st'),kr=$('#in-km').value.trim(),km=parseKm(kr);
  if(kr&&km==null){st.innerHTML='<span class="o">Km değeri geçersiz.</span> Yalnızca sayı girin, örneğin 30000.';return}
  if(l&&!parseSheet(l)){st.innerHTML='<span class="o">Bu bir Google Sheet linkine benzemiyor.</span> Link “docs.google.com/spreadsheets/d/…” ile başlamalı.';return}
  const old=getSet(),o={plate:p,link:l};
@@ -708,6 +1393,8 @@ async function load(){let rows,err='';try{if(!CFG.id&&!CFG.csv)throw Error('noli
   try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${D.geo.lat}&longitude=${D.geo.lon}&current=temperature_2m`);
    if(r.ok){const j=await r.json();D.temp=num(j?.current?.temperature_2m)}}catch(e){}}
  applyDel(D);
+ freezeDataMonths(D);
+ backfillTripTemps(D);
  $('#w').innerHTML=D.demo?`<div class="warn">${err||'Tabloda henüz araç verisi (SOC, hız, konum) yok.'} Şimdilik <b>örnek veriler</b> gösteriliyor.</div>`:'';if(tab!='ayar')draw();const el=$('#st');if(el&&tab=='ayar')el.innerHTML=statusTxt();const kn=$('#kmn');if(kn)kn.innerHTML=kmNote()}
 const IS_WIDGET=new URLSearchParams(location.search).get('widget')==='1';
 loadSet();
